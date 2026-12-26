@@ -12,15 +12,15 @@ import urllib.request
 ENV_FILE = os.path.join(os.path.dirname(__file__), "..", ".env")
 
 
-def get(url: str, headers: dict[str, str] | None = None, tries: int = 5, pause: float = 6) -> bytes:
-    """The answer to one request. Waits longer after every failure."""
+def get(url: str, headers: dict[str, str] | None = None, tries: int = 3, pause: float = 6, patience: float = 45) -> bytes:
+    """The answer to one request. Waits longer after every failure, but gives up on a silent source within three minutes."""
     host = urllib.parse.urlsplit(url).hostname or ""
     if any(blocked and blocked in host for blocked in os.environ.get("UPSTREAM_BLOCK", "").split(",")):
         raise ConnectionError(f"{host} is blocked for a test")
     request = urllib.request.Request(url, headers={"User-Agent": "upstream-pipeline"} | (headers or {}))
     for attempt in range(1, tries + 1):
         try:
-            with urllib.request.urlopen(request, timeout=120) as answer:
+            with urllib.request.urlopen(request, timeout=patience) as answer:
                 return answer.read()
         except urllib.error.HTTPError as error:
             # A wrong key or address stays wrong, so only try again when the server is at fault.

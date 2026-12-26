@@ -54,7 +54,7 @@ def download(days: list[str], folder: Path | None = None) -> Path:
     wanted = {f"entsog-flows-{d}.json.gz": flows_url(d) for d in days}
     wanted["entsog-points.json.gz"] = POINTS_URL
     for name, url in wanted.items():
-        body = get(url, pause=2 * PAUSE)
+        body = get(url, tries=5, pause=2 * PAUSE, patience=90)
         rows_of(json.loads(body))  # fails here rather than after saving junk
         (folder / name).write_bytes(gzip.compress(body, mtime=0))
         time.sleep(PAUSE)
