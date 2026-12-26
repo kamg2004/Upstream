@@ -1,0 +1,233 @@
+{
+ "draupner": {
+  "name": "Draupner platform",
+  "lon": 2.4667,
+  "lat": 58.1887,
+  "source": "https://en.wikipedia.org/wiki/Draupner_platform",
+  "shows": "Hub of the Norwegian export pipelines; stands for all gas from Norway"
+ },
+ "zeebrugge": {
+  "name": "Zeebrugge",
+  "lon": 3.20639,
+  "lat": 51.33028,
+  "source": "https://en.wikipedia.org/wiki/Zeebrugge",
+  "shows": "Town of the Norwegian and UK pipelines and the LNG terminal"
+ },
+ "bacton": {
+  "name": "Bacton",
+  "lon": 1.4575,
+  "lat": 52.8608,
+  "source": "https://en.wikipedia.org/wiki/Bacton_Gas_Terminal",
+  "shows": "Gas terminal"
+ },
+ "easington": {
+  "name": "Easington",
+  "lon": 0.11978,
+  "lat": 53.6548,
+  "source": "https://en.wikipedia.org/wiki/Easington_Gas_Terminal",
+  "shows": "Gas terminal; largest Norwegian landing in the UK"
+ },
+ "eynatten": {
+  "name": "Eynatten",
+  "lon": 6.117,
+  "lat": 50.683,
+  "source": "https://en.wikipedia.org/wiki/Eynatten",
+  "shows": "Town of the Belgian-German crossing"
+ },
+ "taisnieres": {
+  "name": "Taisnières-sur-Hon",
+  "lon": 3.8367,
+  "lat": 50.3197,
+  "source": "https://en.wikipedia.org/wiki/Taisni%C3%A8res-sur-Hon",
+  "shows": "Town of the French-Belgian crossing"
+ },
+ "bocholtz": {
+  "name": "Bocholtz",
+  "lon": 6.0057,
+  "lat": 50.8193,
+  "source": "https://en.wikipedia.org/wiki/Bocholtz",
+  "shows": "Town of the largest Dutch-German crossing on both days"
+ },
+ "bunde": {
+  "name": "Bunde",
+  "lon": 7.267,
+  "lat": 53.183,
+  "source": "https://en.wikipedia.org/wiki/Bunde,_Germany",
+  "shows": "Town of the Oude Statenzijl crossing"
+ },
+ "zelzate": {
+  "name": "Zelzate",
+  "lon": 3.817,
+  "lat": 51.2,
+  "source": "https://en.wikipedia.org/wiki/Zelzate",
+  "shows": "Town of the Belgian-Dutch crossing"
+ },
+ "obergailbach": {
+  "name": "Obergailbach",
+  "lon": 7.2186,
+  "lat": 49.1186,
+  "source": "https://en.wikipedia.org/wiki/Obergailbach",
+  "shows": "Town of the French-German crossing"
+ },
+ "wallbach": {
+  "name": "Wallbach",
+  "lon": 7.9,
+  "lat": 47.567,
+  "source": "https://en.wikipedia.org/wiki/Wallbach,_Aargau",
+  "shows": "Town of the Swiss-German crossing"
+ },
+ "oltingue": {
+  "name": "Oltingue",
+  "lon": 7.3925,
+  "lat": 47.4922,
+  "source": "https://en.wikipedia.org/wiki/Oltingue",
+  "shows": "Town of the French-Swiss crossing"
+ },
+ "dunkirk": {
+  "name": "Dunkirk",
+  "lon": 2.3775,
+  "lat": 51.0383,
+  "source": "https://en.wikipedia.org/wiki/Dunkirk",
+  "shows": "Town of the Norwegian landing and the LNG terminal"
+ },
+ "dornum": {
+  "name": "Dornum",
+  "lon": 7.43022,
+  "lat": 53.64589,
+  "source": "https://en.wikipedia.org/wiki/Dornum",
+  "shows": "Town of the largest Norwegian landing in Germany"
+ },
+ "emden": {
+  "name": "Emden",
+  "lon": 7.20611,
+  "lat": 53.36694,
+  "source": "https://en.wikipedia.org/wiki/Emden",
+  "shows": "Town where Norwegian gas for the Netherlands lands"
+ },
+ "LNG-00017": {
+  "name": "Zeebrugge",
+  "lon": 3.20639,
+  "lat": 51.33028,
+  "source": "https://en.wikipedia.org/wiki/Zeebrugge",
+  "shows": "Town of the LNG terminal"
+ },
+ "LNG-00027": {
+  "name": "Rotterdam (Gate)",
+  "lon": 4.068889,
+  "lat": 51.971111,
+  "source": "https://www.gem.wiki/Gate_LNG_Terminal",
+  "shows": "LNG terminal"
+ },
+ "LNG-00068": {
+  "name": "Eemshaven",
+  "lon": 6.83111,
+  "lat": 53.44833,
+  "source": "https://en.wikipedia.org/wiki/Eemshaven",
+  "shows": "Port of the LNG terminal"
+ },
+ "LNG-00083": {
+  "name": "Wilhelmshaven",
+  "lon": 8.10556,
+  "lat": 53.52861,
+  "source": "https://en.wikipedia.org/wiki/Wilhelmshaven",
+  "shows": "Town of the LNG terminals"
+ },
+ "LNG-00079": {
+  "name": "Mukran",
+  "lon": 13.64111,
+  "lat": 54.51639,
+  "source": "https://en.wikipedia.org/wiki/Sassnitz",
+  "shows": "Sassnitz, the town that Mukran port belongs to"
+ },
+ "LNG-00060": {
+  "name": "Brunsbüttel",
+  "lon": 9.13861,
+  "lat": 53.89639,
+  "source": "https://en.wikipedia.org/wiki/Brunsb%C3%BCttel",
+  "shows": "Town of the LNG terminal"
+ },
+ "LNG-00078": {
+  "name": "Stade",
+  "lon": 9.47639,
+  "lat": 53.60083,
+  "source": "https://en.wikipedia.org/wiki/Stade",
+  "shows": "Town of the LNG terminal"
+ },
+ "LNG-00003": {
+  "name": "Dunkirk",
+  "lon": 2.3775,
+  "lat": 51.0383,
+  "source": "https://en.wikipedia.org/wiki/Dunkirk",
+  "shows": "Town of the LNG terminal"
+ },
+ "LNG-00024": {
+  "name": "Montoir-de-Bretagne",
+  "lon": -2.1478,
+  "lat": 47.3292,
+  "source": "https://en.wikipedia.org/wiki/Montoir-de-Bretagne",
+  "shows": "Town of the LNG terminal"
+ },
+ "LNG-00029": {
+  "name": "Fos-sur-Mer",
+  "lon": 4.9486,
+  "lat": 43.4403,
+  "source": "https://en.wikipedia.org/wiki/Fos-sur-Mer",
+  "shows": "Town of the LNG terminals"
+ },
+ "LNG-00049": {
+  "name": "Milford Haven",
+  "lon": -5.079,
+  "lat": 51.72,
+  "source": "https://en.wikipedia.org/wiki/South_Hook_LNG_terminal",
+  "shows": "South Hook, the larger of the two terminals there"
+ },
+ "LNG-00008": {
+  "name": "Isle of Grain",
+  "lon": 0.703179,
+  "lat": 51.433253,
+  "source": "https://en.wikipedia.org/wiki/Isle_of_Grain",
+  "shows": "Former pier on the Isle of Grain, near the LNG terminal"
+ },
+ "UK": {
+  "name": "United Kingdom",
+  "lon": -2.507,
+  "lat": 53.938,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "CH": {
+  "name": "Switzerland",
+  "lon": 8.208,
+  "lat": 46.798,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "NL": {
+  "name": "Netherlands",
+  "lon": 5.642,
+  "lat": 52.282,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "DE": {
+  "name": "Germany",
+  "lon": 10.372,
+  "lat": 51.088,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "FR": {
+  "name": "France",
+  "lon": 2.453,
+  "lat": 46.62,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "BE": {
+  "name": "Belgium",
+  "lon": 4.639,
+  "lat": 50.639,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ }
+}

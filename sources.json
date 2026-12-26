@@ -1,0 +1,18 @@
+{
+  "entsog": {
+    "name": "ENTSOG Transparency Platform",
+    "link": "https://transparency.entsog.eu",
+    "licence": "Published with permission, according to BRIEF.md",
+    "credit": "Gas flows: ENTSOG Transparency Platform",
+    "how_often": "Frozen days for step 1; twice a day from step 2",
+    "publish": true
+  },
+  "world-atlas": {
+    "name": "world-atlas",
+    "link": "https://github.com/topojson/world-atlas",
+    "licence": "ISC",
+    "credit": "Country shapes: world-atlas, from Natural Earth",
+    "how_often": "Fixed",
+    "publish": true
+  }
+}

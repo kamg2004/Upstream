@@ -1,0 +1,2184 @@
+{
+ "date": "2026-12-22",
+ "retrieved": "2026-12-26",
+ "provenance": {
+  "meters": {
+   "source": "ENTSOG Transparency Platform",
+   "url": "https://transparency.entsog.eu/api/v1/operationaldatas?indicator=Physical%20Flow&periodType=day&timezone=CET&from=2026-12-22&to=2026-12-22&limit=-1",
+   "date": "2026-12-22",
+   "kind": "measured",
+   "note": "Sum of the grid operators' meter readings for the gas day, 6:00 to 6:00. 616 of the 775 readings behind this day are still provisional."
+  },
+  "origins": {
+   "source": "ENTSOG Transparency Platform",
+   "url": "https://transparency.entsog.eu/api/v1/operationaldatas?indicator=Physical%20Flow&periodType=day&timezone=CET&from=2026-12-22&to=2026-12-22&limit=-1",
+   "date": "2026-12-22",
+   "kind": "calculated",
+   "note": "Calculated by Upstream from the meter readings, assuming that gas mixes evenly within each country."
+  }
+ },
+ "aliases": {
+  "LU": "BE"
+ },
+ "zones": {
+  "BE": {
+   "name": "Belgium",
+   "inflow": {
+    "gwh": 1417.76504,
+    "prov": "meters"
+   },
+   "notes": [],
+   "origins": [
+    {
+     "label": "LNG",
+     "group": "lng",
+     "share": 0.4755,
+     "gwh": 674.14663,
+     "prov": "origins",
+     "detail": "landed in Belgium 35.7%, France 7.8%, United Kingdom 3.9%, Netherlands 0.1%"
+    },
+    {
+     "label": "Norway",
+     "group": "norway",
+     "share": 0.44114,
+     "gwh": 625.42823,
+     "prov": "origins"
+    },
+    {
+     "label": "Storage",
+     "group": "storage",
+     "share": 0.0654,
+     "gwh": 92.723,
+     "prov": "origins",
+     "detail": "drawn in France 5.8%, United Kingdom 0.7%, Netherlands 0.1%"
+    },
+    {
+     "label": "UK fields",
+     "group": "fields",
+     "share": 0.01694,
+     "gwh": 24.01137,
+     "prov": "origins"
+    },
+    {
+     "label": "French fields",
+     "group": "fields",
+     "share": 0.00079,
+     "gwh": 1.12283,
+     "prov": "origins"
+    }
+   ],
+   "entries": [
+    {
+     "gwh": 505.99044,
+     "share": 0.35689,
+     "prov": "meters",
+     "label": "LNG at Zeebrugge",
+     "group": "lng"
+    },
+    {
+     "gwh": 482.96447,
+     "share": 0.34065,
+     "prov": "meters",
+     "label": "Norway pipeline",
+     "group": "norway"
+    },
+    {
+     "gwh": 268.63088,
+     "share": 0.18947,
+     "prov": "meters",
+     "label": "France pipeline"
+    },
+    {
+     "gwh": 157.93802,
+     "share": 0.1114,
+     "prov": "meters",
+     "label": "United Kingdom pipeline"
+    },
+    {
+     "gwh": 2.24122,
+     "share": 0.00158,
+     "prov": "meters",
+     "label": "Netherlands pipeline"
+    }
+   ],
+   "exits": [
+    {
+     "label": "Germany",
+     "gwh": 764.68665,
+     "share": 0.53936,
+     "prov": "meters"
+    },
+    {
+     "label": "Homes and small firms",
+     "gwh": 328.37451,
+     "share": 0.23161,
+     "prov": "meters"
+    },
+    {
+     "label": "Power plants",
+     "gwh": 197.79119,
+     "share": 0.13951,
+     "prov": "meters"
+    },
+    {
+     "label": "Industry",
+     "gwh": 84.05154,
+     "share": 0.05928,
+     "prov": "meters"
+    },
+    {
+     "label": "Netherlands",
+     "gwh": 25.42211,
+     "share": 0.01793,
+     "prov": "meters"
+    }
+   ],
+   "trail": {
+    "legs": [
+     {
+      "from": "UK",
+      "to": "BE",
+      "path": [
+       [
+        -2.507,
+        53.938
+       ],
+       [
+        1.4575,
+        52.8608
+       ],
+       [
+        3.20639,
+        51.33028
+       ],
+       [
+        4.639,
+        50.639
+       ]
+      ],
+      "by": {
+       "norway": 68.5989,
+       "fields": 24.01137,
+       "lng": 55.68239,
+       "storage": 9.65156
+      }
+     },
+     {
+      "from": "FR",
+      "to": "BE",
+      "path": [
+       [
+        2.453,
+        46.62
+       ],
+       [
+        3.8367,
+        50.3197
+       ],
+       [
+        4.639,
+        50.639
+       ]
+      ],
+      "by": {
+       "norway": 73.69605,
+       "lng": 111.53454,
+       "storage": 82.28747
+      }
+     },
+     {
+      "from": "LNG-00003",
+      "to": "FR",
+      "path": [
+       [
+        2.3775,
+        51.0383
+       ],
+       [
+        2.453,
+        46.62
+       ]
+      ],
+      "by": {
+       "lng": 54.0601
+      }
+     },
+     {
+      "from": "LNG-00029",
+      "to": "FR",
+      "path": [
+       [
+        4.9486,
+        43.4403
+       ],
+       [
+        2.453,
+        46.62
+       ]
+      ],
+      "by": {
+       "lng": 42.43527
+      }
+     },
+     {
+      "from": "LNG-00024",
+      "to": "FR",
+      "path": [
+       [
+        -2.1478,
+        47.3292
+       ],
+       [
+        2.453,
+        46.62
+       ]
+      ],
+      "by": {
+       "lng": 14.35946
+      }
+     },
+     {
+      "from": "NO",
+      "to": "FR",
+      "path": [
+       [
+        2.4667,
+        58.1887
+       ],
+       [
+        2.3775,
+        51.0383
+       ],
+       [
+        2.453,
+        46.62
+       ]
+      ],
+      "by": {
+       "norway": 73.69641
+      }
+     },
+     {
+      "from": "LNG-00017",
+      "to": "BE",
+      "path": [
+       [
+        3.20639,
+        51.33028
+       ],
+       [
+        4.639,
+        50.639
+       ]
+      ],
+      "by": {
+       "lng": 506.01026
+      }
+     },
+     {
+      "from": "NO",
+      "to": "BE",
+      "path": [
+       [
+        2.4667,
+        58.1887
+       ],
+       [
+        3.20639,
+        51.33028
+       ],
+       [
+        4.639,
+        50.639
+       ]
+      ],
+      "by": {
+       "norway": 482.98338
+      }
+     },
+     {
+      "from": "LNG-00049",
+      "to": "UK",
+      "path": [
+       [
+        -5.079,
+        51.72
+       ],
+       [
+        -2.507,
+        53.938
+       ]
+      ],
+      "by": {
+       "lng": 39.90082
+      }
+     },
+     {
+      "from": "LNG-00008",
+      "to": "UK",
+      "path": [
+       [
+        0.70318,
+        51.43325
+       ],
+       [
+        -2.507,
+        53.938
+       ]
+      ],
+      "by": {
+       "lng": 15.78157
+      }
+     },
+     {
+      "from": "NO",
+      "to": "UK",
+      "path": [
+       [
+        2.4667,
+        58.1887
+       ],
+       [
+        0.11978,
+        53.6548
+       ],
+       [
+        -2.507,
+        53.938
+       ]
+      ],
+      "by": {
+       "norway": 68.5989
+      }
+     }
+    ],
+    "ends": [
+     {
+      "label": "Storage",
+      "group": "storage",
+      "at": [
+       2.003,
+       46.62
+      ],
+      "gwh": 82.18904
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       2.3775,
+       51.0383
+      ],
+      "gwh": 54.0601
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       4.9486,
+       43.4403
+      ],
+      "gwh": 42.43527
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       -2.1478,
+       47.3292
+      ],
+      "gwh": 14.35946
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       3.20639,
+       51.33028
+      ],
+      "gwh": 506.01026
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       -5.079,
+       51.72
+      ],
+      "gwh": 39.90082
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       0.70318,
+       51.43325
+      ],
+      "gwh": 15.78157
+     },
+     {
+      "label": "Fields",
+      "group": "fields",
+      "at": [
+       -2.057,
+       53.938
+      ],
+      "gwh": 24.01137
+     },
+     {
+      "label": "Storage",
+      "group": "storage",
+      "at": [
+       -2.957,
+       53.938
+      ],
+      "gwh": 9.65156
+     },
+     {
+      "label": "Norway",
+      "group": "norway",
+      "at": [
+       2.4667,
+       58.1887
+      ],
+      "gwh": 625.27868
+     }
+    ]
+   }
+  },
+  "NL": {
+   "name": "Netherlands",
+   "inflow": {
+    "gwh": 1872.73061,
+    "prov": "meters"
+   },
+   "notes": [
+    "ENTSOG lists some gas entering the Netherlands more than once. 92.3 GWh of repeats is left out here."
+   ],
+   "origins": [
+    {
+     "label": "LNG",
+     "group": "lng",
+     "share": 0.42201,
+     "gwh": 790.30479,
+     "prov": "origins",
+     "detail": "landed in Netherlands 40.3%, Belgium 0.9%, Germany 0.7%, France 0.2%, United Kingdom 0.1%"
+    },
+    {
+     "label": "Storage",
+     "group": "storage",
+     "share": 0.3514,
+     "gwh": 658.08203,
+     "prov": "origins",
+     "detail": "drawn in Netherlands 34.3%, Germany 0.6%, France 0.2%"
+    },
+    {
+     "label": "Own fields",
+     "group": "fields",
+     "share": 0.14677,
+     "gwh": 274.8655,
+     "prov": "origins"
+    },
+    {
+     "label": "Norway",
+     "group": "norway",
+     "share": 0.07781,
+     "gwh": 145.71591,
+     "prov": "origins"
+    },
+    {
+     "label": "German fields",
+     "group": "fields",
+     "share": 0.00157,
+     "gwh": 2.93532,
+     "prov": "origins"
+    }
+   ],
+   "entries": [
+    {
+     "gwh": 747.23688,
+     "share": 0.39901,
+     "prov": "meters",
+     "label": "LNG terminals",
+     "detail": "Rotterdam (Gate) 595.5, Eemshaven 151.7",
+     "group": "lng"
+    },
+    {
+     "gwh": 635.79283,
+     "share": 0.3395,
+     "prov": "meters",
+     "label": "Out of storage",
+     "group": "storage"
+    },
+    {
+     "gwh": 271.85496,
+     "share": 0.14517,
+     "prov": "meters",
+     "label": "Own fields",
+     "group": "fields"
+    },
+    {
+     "gwh": 110.91338,
+     "share": 0.05923,
+     "prov": "meters",
+     "label": "Germany pipeline"
+    },
+    {
+     "gwh": 82.18312,
+     "share": 0.04388,
+     "prov": "meters",
+     "label": "Norway pipeline",
+     "group": "norway"
+    },
+    {
+     "gwh": 24.74945,
+     "share": 0.01322,
+     "prov": "meters",
+     "label": "Belgium pipeline"
+    }
+   ],
+   "exits": [
+    {
+     "label": "Germany",
+     "gwh": 751.72368,
+     "share": 0.40141,
+     "prov": "meters"
+    },
+    {
+     "label": "Homes and small firms",
+     "gwh": 526.20685,
+     "share": 0.28098,
+     "prov": "meters"
+    },
+    {
+     "label": "Power plants",
+     "gwh": 357.7636,
+     "share": 0.19104,
+     "prov": "meters"
+    },
+    {
+     "label": "Industry",
+     "gwh": 219.26535,
+     "share": 0.11708,
+     "prov": "meters"
+    },
+    {
+     "label": "Into storage",
+     "gwh": 43.78646,
+     "share": 0.02338,
+     "prov": "meters"
+    },
+    {
+     "label": "Belgium",
+     "gwh": 5.32864,
+     "share": 0.00285,
+     "prov": "meters"
+    }
+   ],
+   "trail": {
+    "legs": [
+     {
+      "from": "BE",
+      "to": "NL",
+      "path": [
+       [
+        4.639,
+        50.639
+       ],
+       [
+        3.817,
+        51.2
+       ],
+       [
+        5.642,
+        52.282
+       ]
+      ],
+      "by": {
+       "norway": 11.0388,
+       "lng": 11.89867
+      }
+     },
+     {
+      "from": "BE",
+      "to": "DE",
+      "path": [
+       [
+        4.639,
+        50.639
+       ],
+       [
+        6.117,
+        50.683
+       ],
+       [
+        10.372,
+        51.088
+       ]
+      ],
+      "by": {
+       "norway": 9.42803,
+       "lng": 10.16244
+      }
+     },
+     {
+      "from": "DE",
+      "to": "NL",
+      "path": [
+       [
+        10.372,
+        51.088
+       ],
+       [
+        7.267,
+        53.183
+       ],
+       [
+        5.642,
+        52.282
+       ]
+      ],
+      "by": {
+       "norway": 53.19756,
+       "fields": 6.39843,
+       "lng": 31.64618,
+       "storage": 20.89947
+      }
+     },
+     {
+      "from": "NL",
+      "to": "DE",
+      "path": [
+       [
+        5.642,
+        52.282
+       ],
+       [
+        6.0057,
+        50.8193
+       ],
+       [
+        10.372,
+        51.088
+       ]
+      ],
+      "by": {
+       "fields": 3.07463,
+       "lng": 8.72095,
+       "storage": 7.26188
+      }
+     },
+     {
+      "from": "LNG-00083",
+      "to": "DE",
+      "path": [
+       [
+        8.10556,
+        53.52861
+       ],
+       [
+        10.372,
+        51.088
+       ]
+      ],
+      "by": {
+       "lng": 7.17127
+      }
+     },
+     {
+      "from": "LNG-00060",
+      "to": "DE",
+      "path": [
+       [
+        9.13861,
+        53.89639
+       ],
+       [
+        10.372,
+        51.088
+       ]
+      ],
+      "by": {
+       "lng": 2.52009
+      }
+     },
+     {
+      "from": "LNG-00079",
+      "to": "DE",
+      "path": [
+       [
+        13.64111,
+        54.51639
+       ],
+       [
+        10.372,
+        51.088
+       ]
+      ],
+      "by": {
+       "lng": 2.08372
+      }
+     },
+     {
+      "from": "LNG-00078",
+      "to": "DE",
+      "path": [
+       [
+        9.47639,
+        53.60083
+       ],
+       [
+        10.372,
+        51.088
+       ]
+      ],
+      "by": {
+       "lng": 0.53443
+      }
+     },
+     {
+      "from": "NO",
+      "to": "DE",
+      "path": [
+       [
+        2.4667,
+        58.1887
+       ],
+       [
+        7.43022,
+        53.64589
+       ],
+       [
+        10.372,
+        51.088
+       ]
+      ],
+      "by": {
+       "norway": 41.86206
+      }
+     },
+     {
+      "from": "LNG-00027",
+      "to": "NL",
+      "path": [
+       [
+        4.06889,
+        51.97111
+       ],
+       [
+        5.642,
+        52.282
+       ]
+      ],
+      "by": {
+       "lng": 602.08928
+      }
+     },
+     {
+      "from": "LNG-00068",
+      "to": "NL",
+      "path": [
+       [
+        6.83111,
+        53.44833
+       ],
+       [
+        5.642,
+        52.282
+       ]
+      ],
+      "by": {
+       "lng": 153.42256
+      }
+     },
+     {
+      "from": "NO",
+      "to": "NL",
+      "path": [
+       [
+        2.4667,
+        58.1887
+       ],
+       [
+        7.20611,
+        53.36694
+       ],
+       [
+        5.642,
+        52.282
+       ]
+      ],
+      "by": {
+       "norway": 83.09322
+      }
+     },
+     {
+      "from": "LNG-00017",
+      "to": "BE",
+      "path": [
+       [
+        3.20639,
+        51.33028
+       ],
+       [
+        4.639,
+        50.639
+       ]
+      ],
+      "by": {
+       "lng": 16.55828
+      }
+     },
+     {
+      "from": "NO",
+      "to": "BE",
+      "path": [
+       [
+        2.4667,
+        58.1887
+       ],
+       [
+        3.20639,
+        51.33028
+       ],
+       [
+        4.639,
+        50.639
+       ]
+      ],
+      "by": {
+       "norway": 15.80477
+      }
+     }
+    ],
+    "ends": [
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       8.10556,
+       53.52861
+      ],
+      "gwh": 7.17127
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       9.13861,
+       53.89639
+      ],
+      "gwh": 2.52009
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       13.64111,
+       54.51639
+      ],
+      "gwh": 2.08372
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       9.47639,
+       53.60083
+      ],
+      "gwh": 0.53443
+     },
+     {
+      "label": "Storage",
+      "group": "storage",
+      "at": [
+       9.922,
+       51.088
+      ],
+      "gwh": 11.90541
+     },
+     {
+      "label": "Storage",
+      "group": "storage",
+      "at": [
+       5.192,
+       52.282
+      ],
+      "gwh": 642.83365
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       4.06889,
+       51.97111
+      ],
+      "gwh": 602.08928
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       6.83111,
+       53.44833
+      ],
+      "gwh": 153.42256
+     },
+     {
+      "label": "Fields",
+      "group": "fields",
+      "at": [
+       6.092,
+       52.282
+      ],
+      "gwh": 274.8655
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       3.20639,
+       51.33028
+      ],
+      "gwh": 16.55828
+     },
+     {
+      "label": "Norway",
+      "group": "norway",
+      "at": [
+       2.4667,
+       58.1887
+      ],
+      "gwh": 140.76004
+     }
+    ]
+   }
+  },
+  "DE": {
+   "name": "Germany",
+   "inflow": {
+    "gwh": 4012.38628,
+    "prov": "meters"
+   },
+   "notes": [
+    "Only 1,221 of the 4,012 GWh is reported as going somewhere, because much of the consumption isn't in the feed. The origins still hold, but the destinations are incomplete.",
+    "ENTSOG lists some gas entering Germany more than once. 1,999.2 GWh of repeats is left out here.",
+    "Two operators each report LNG at Mukran (37.0 and 37.5 GWh). Both are counted, but it may be the same gas."
+   ],
+   "origins": [
+    {
+     "label": "Norway",
+     "group": "norway",
+     "share": 0.47438,
+     "gwh": 1903.38898,
+     "prov": "origins"
+    },
+    {
+     "label": "LNG",
+     "group": "lng",
+     "share": 0.2822,
+     "gwh": 1132.28842,
+     "prov": "origins",
+     "detail": "landed in Germany 11.1%, Netherlands 7.4%, Belgium 7.0%, France 1.9%, United Kingdom 0.8%"
+    },
+    {
+     "label": "Storage",
+     "group": "storage",
+     "share": 0.18637,
+     "gwh": 747.77542,
+     "prov": "origins",
+     "detail": "drawn in Germany 10.7%, Netherlands 6.3%, France 1.4%, United Kingdom 0.1%"
+    },
+    {
+     "label": "Dutch fields",
+     "group": "fields",
+     "share": 0.02709,
+     "gwh": 108.70123,
+     "prov": "origins"
+    },
+    {
+     "label": "Own fields",
+     "group": "fields",
+     "share": 0.02646,
+     "gwh": 106.18567,
+     "prov": "origins"
+    },
+    {
+     "label": "UK fields",
+     "group": "fields",
+     "share": 0.00331,
+     "gwh": 13.26101,
+     "prov": "origins"
+    }
+   ],
+   "entries": [
+    {
+     "gwh": 1497.80882,
+     "share": 0.3733,
+     "prov": "meters",
+     "label": "Norway pipeline",
+     "group": "norway"
+    },
+    {
+     "gwh": 764.68665,
+     "share": 0.19058,
+     "prov": "meters",
+     "label": "Belgium pipeline"
+    },
+    {
+     "gwh": 739.40107,
+     "share": 0.18428,
+     "prov": "meters",
+     "label": "Netherlands pipeline"
+    },
+    {
+     "gwh": 440.4293,
+     "share": 0.10977,
+     "prov": "meters",
+     "label": "LNG terminals",
+     "detail": "Wilhelmshaven 256.6, Brunsbüttel 90.2, Mukran 74.6, Stade 19.1",
+     "group": "lng"
+    },
+    {
+     "gwh": 425.97115,
+     "share": 0.10616,
+     "prov": "meters",
+     "label": "Out of storage",
+     "group": "storage"
+    },
+    {
+     "gwh": 105.02483,
+     "share": 0.02618,
+     "prov": "meters",
+     "label": "Own fields",
+     "group": "fields"
+    },
+    {
+     "gwh": 39.06446,
+     "share": 0.00974,
+     "prov": "meters",
+     "label": "France pipeline"
+    }
+   ],
+   "exits": [
+    {
+     "label": "Industry",
+     "gwh": 640.51379,
+     "share": 0.15963,
+     "prov": "meters"
+    },
+    {
+     "label": "Czechia",
+     "gwh": 154.66544,
+     "share": 0.03855,
+     "prov": "meters"
+    },
+    {
+     "label": "Austria",
+     "gwh": 140.02434,
+     "share": 0.0349,
+     "prov": "meters"
+    },
+    {
+     "label": "Into storage",
+     "gwh": 129.02145,
+     "share": 0.03216,
+     "prov": "meters"
+    },
+    {
+     "label": "Netherlands",
+     "gwh": 110.91338,
+     "share": 0.02764,
+     "prov": "meters"
+    },
+    {
+     "label": "Poland",
+     "gwh": 39.83396,
+     "share": 0.00993,
+     "prov": "meters"
+    },
+    {
+     "label": "Switzerland",
+     "gwh": 5.63854,
+     "share": 0.00141,
+     "prov": "meters"
+    }
+   ],
+   "trail": {
+    "legs": [
+     {
+      "from": "FR",
+      "to": "DE",
+      "path": [
+       [
+        2.453,
+        46.62
+       ],
+       [
+        7.2186,
+        49.1186
+       ],
+       [
+        10.372,
+        51.088
+       ]
+      ],
+      "by": {
+       "norway": 10.83495,
+       "lng": 16.39805,
+       "storage": 12.09808
+      }
+     },
+     {
+      "from": "BE",
+      "to": "DE",
+      "path": [
+       [
+        4.639,
+        50.639
+       ],
+       [
+        6.117,
+        50.683
+       ],
+       [
+        10.372,
+        51.088
+       ]
+      ],
+      "by": {
+       "norway": 341.05988,
+       "fields": 13.88782,
+       "lng": 367.6271,
+       "storage": 50.56391
+      }
+     },
+     {
+      "from": "DE",
+      "to": "NL",
+      "path": [
+       [
+        10.372,
+        51.088
+       ],
+       [
+        7.267,
+        53.183
+       ],
+       [
+        5.642,
+        52.282
+       ]
+      ],
+      "by": {
+       "norway": 21.03807,
+       "lng": 12.51513,
+       "storage": 8.26513
+      }
+     },
+     {
+      "from": "NL",
+      "to": "DE",
+      "path": [
+       [
+        5.642,
+        52.282
+       ],
+       [
+        6.0057,
+        50.8193
+       ],
+       [
+        10.372,
+        51.088
+       ]
+      ],
+      "by": {
+       "norway": 58.1682,
+       "fields": 111.22521,
+       "lng": 315.48106,
+       "storage": 262.69917
+      }
+     },
+     {
+      "from": "UK",
+      "to": "BE",
+      "path": [
+       [
+        -2.507,
+        53.938
+       ],
+       [
+        1.4575,
+        52.8608
+       ],
+       [
+        3.20639,
+        51.33028
+       ],
+       [
+        4.639,
+        50.639
+       ]
+      ],
+      "by": {
+       "norway": 37.88584,
+       "fields": 13.26101,
+       "lng": 30.7523,
+       "storage": 5.33037
+      }
+     },
+     {
+      "from": "FR",
+      "to": "BE",
+      "path": [
+       [
+        2.453,
+        46.62
+       ],
+       [
+        3.8367,
+        50.3197
+       ],
+       [
+        4.639,
+        50.639
+       ]
+      ],
+      "by": {
+       "norway": 40.7009,
+       "lng": 61.59836,
+       "storage": 45.44577
+      }
+     },
+     {
+      "from": "LNG-00083",
+      "to": "DE",
+      "path": [
+       [
+        8.10556,
+        53.52861
+       ],
+       [
+        10.372,
+        51.088
+       ]
+      ],
+      "by": {
+       "lng": 259.42126
+      }
+     },
+     {
+      "from": "LNG-00060",
+      "to": "DE",
+      "path": [
+       [
+        9.13861,
+        53.89639
+       ],
+       [
+        10.372,
+        51.088
+       ]
+      ],
+      "by": {
+       "lng": 91.16436
+      }
+     },
+     {
+      "from": "LNG-00079",
+      "to": "DE",
+      "path": [
+       [
+        13.64111,
+        54.51639
+       ],
+       [
+        10.372,
+        51.088
+       ]
+      ],
+      "by": {
+       "lng": 75.37863
+      }
+     },
+     {
+      "from": "LNG-00078",
+      "to": "DE",
+      "path": [
+       [
+        9.47639,
+        53.60083
+       ],
+       [
+        10.372,
+        51.088
+       ]
+      ],
+      "by": {
+       "lng": 19.33309
+      }
+     },
+     {
+      "from": "NO",
+      "to": "DE",
+      "path": [
+       [
+        2.4667,
+        58.1887
+       ],
+       [
+        7.43022,
+        53.64589
+       ],
+       [
+        10.372,
+        51.088
+       ]
+      ],
+      "by": {
+       "norway": 1514.36403
+      }
+     },
+     {
+      "from": "LNG-00027",
+      "to": "NL",
+      "path": [
+       [
+        4.06889,
+        51.97111
+       ],
+       [
+        5.642,
+        52.282
+       ]
+      ],
+      "by": {
+       "lng": 238.10861
+      }
+     },
+     {
+      "from": "LNG-00068",
+      "to": "NL",
+      "path": [
+       [
+        6.83111,
+        53.44833
+       ],
+       [
+        5.642,
+        52.282
+       ]
+      ],
+      "by": {
+       "lng": 60.67411
+      }
+     },
+     {
+      "from": "NO",
+      "to": "NL",
+      "path": [
+       [
+        2.4667,
+        58.1887
+       ],
+       [
+        7.20611,
+        53.36694
+       ],
+       [
+        5.642,
+        52.282
+       ]
+      ],
+      "by": {
+       "norway": 32.86092
+      }
+     },
+     {
+      "from": "LNG-00003",
+      "to": "FR",
+      "path": [
+       [
+        2.3775,
+        51.0383
+       ],
+       [
+        2.453,
+        46.62
+       ]
+      ],
+      "by": {
+       "lng": 37.80419
+      }
+     },
+     {
+      "from": "LNG-00029",
+      "to": "FR",
+      "path": [
+       [
+        4.9486,
+        43.4403
+       ],
+       [
+        2.453,
+        46.62
+       ]
+      ],
+      "by": {
+       "lng": 29.67496
+      }
+     },
+     {
+      "from": "LNG-00024",
+      "to": "FR",
+      "path": [
+       [
+        -2.1478,
+        47.3292
+       ],
+       [
+        2.453,
+        46.62
+       ]
+      ],
+      "by": {
+       "lng": 10.04156
+      }
+     },
+     {
+      "from": "NO",
+      "to": "FR",
+      "path": [
+       [
+        2.4667,
+        58.1887
+       ],
+       [
+        2.3775,
+        51.0383
+       ],
+       [
+        2.453,
+        46.62
+       ]
+      ],
+      "by": {
+       "norway": 51.53585
+      }
+     },
+     {
+      "from": "LNG-00017",
+      "to": "BE",
+      "path": [
+       [
+        3.20639,
+        51.33028
+       ],
+       [
+        4.639,
+        50.639
+       ]
+      ],
+      "by": {
+       "lng": 279.45964
+      }
+     },
+     {
+      "from": "NO",
+      "to": "BE",
+      "path": [
+       [
+        2.4667,
+        58.1887
+       ],
+       [
+        3.20639,
+        51.33028
+       ],
+       [
+        4.639,
+        50.639
+       ]
+      ],
+      "by": {
+       "norway": 266.74234
+      }
+     },
+     {
+      "from": "LNG-00049",
+      "to": "UK",
+      "path": [
+       [
+        -5.079,
+        51.72
+       ],
+       [
+        -2.507,
+        53.938
+       ]
+      ],
+      "by": {
+       "lng": 22.03645
+      }
+     },
+     {
+      "from": "LNG-00008",
+      "to": "UK",
+      "path": [
+       [
+        0.70318,
+        51.43325
+       ],
+       [
+        -2.507,
+        53.938
+       ]
+      ],
+      "by": {
+       "lng": 8.71585
+      }
+     },
+     {
+      "from": "NO",
+      "to": "UK",
+      "path": [
+       [
+        2.4667,
+        58.1887
+       ],
+       [
+        0.11978,
+        53.6548
+       ],
+       [
+        -2.507,
+        53.938
+       ]
+      ],
+      "by": {
+       "norway": 37.88584
+      }
+     }
+    ],
+    "ends": [
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       8.10556,
+       53.52861
+      ],
+      "gwh": 259.42126
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       9.13861,
+       53.89639
+      ],
+      "gwh": 91.16436
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       13.64111,
+       54.51639
+      ],
+      "gwh": 75.37863
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       9.47639,
+       53.60083
+      ],
+      "gwh": 19.33309
+     },
+     {
+      "label": "Storage",
+      "group": "storage",
+      "at": [
+       9.922,
+       51.088
+      ],
+      "gwh": 430.67939
+     },
+     {
+      "label": "Fields",
+      "group": "fields",
+      "at": [
+       10.822,
+       51.088
+      ],
+      "gwh": 106.18567
+     },
+     {
+      "label": "Storage",
+      "group": "storage",
+      "at": [
+       5.192,
+       52.282
+      ],
+      "gwh": 254.22181
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       4.06889,
+       51.97111
+      ],
+      "gwh": 238.10861
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       6.83111,
+       53.44833
+      ],
+      "gwh": 60.67411
+     },
+     {
+      "label": "Fields",
+      "group": "fields",
+      "at": [
+       6.092,
+       52.282
+      ],
+      "gwh": 108.70123
+     },
+     {
+      "label": "Storage",
+      "group": "storage",
+      "at": [
+       2.003,
+       46.62
+      ],
+      "gwh": 57.47474
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       2.3775,
+       51.0383
+      ],
+      "gwh": 37.80419
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       4.9486,
+       43.4403
+      ],
+      "gwh": 29.67496
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       -2.1478,
+       47.3292
+      ],
+      "gwh": 10.04156
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       3.20639,
+       51.33028
+      ],
+      "gwh": 279.45964
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       -5.079,
+       51.72
+      ],
+      "gwh": 22.03645
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       0.70318,
+       51.43325
+      ],
+      "gwh": 8.71585
+     },
+     {
+      "label": "Norway",
+      "group": "norway",
+      "at": [
+       2.4667,
+       58.1887
+      ],
+      "gwh": 1903.38898
+     }
+    ]
+   }
+  },
+  "FR": {
+   "name": "France",
+   "inflow": {
+    "gwh": 1968.89478,
+    "prov": "meters"
+   },
+   "notes": [],
+   "origins": [
+    {
+     "label": "LNG",
+     "group": "lng",
+     "share": 0.41518,
+     "gwh": 817.44578,
+     "prov": "origins",
+     "detail": "landed in France 41.3%, Spain 0.2%"
+    },
+    {
+     "label": "Storage",
+     "group": "storage",
+     "share": 0.30631,
+     "gwh": 603.09159,
+     "prov": "origins",
+     "detail": "drawn in France 30.6%"
+    },
+    {
+     "label": "Norway",
+     "group": "norway",
+     "share": 0.27433,
+     "gwh": 540.12435,
+     "prov": "origins"
+    },
+    {
+     "label": "Own fields",
+     "group": "fields",
+     "share": 0.00418,
+     "gwh": 8.22924,
+     "prov": "origins"
+    }
+   ],
+   "entries": [
+    {
+     "gwh": 812.45945,
+     "share": 0.41265,
+     "prov": "meters",
+     "label": "LNG terminals",
+     "detail": "Dunkirk 396.2, Fos-sur-Mer 311.0, Montoir-de-Bretagne 105.2",
+     "group": "lng"
+    },
+    {
+     "gwh": 602.36672,
+     "share": 0.30594,
+     "prov": "meters",
+     "label": "Out of storage",
+     "group": "storage"
+    },
+    {
+     "gwh": 540.12389,
+     "share": 0.27433,
+     "prov": "meters",
+     "label": "Norway pipeline",
+     "group": "norway"
+    },
+    {
+     "gwh": 8.22923,
+     "share": 0.00418,
+     "prov": "meters",
+     "label": "Own fields",
+     "group": "fields"
+    },
+    {
+     "gwh": 5.71549,
+     "share": 0.0029,
+     "prov": "meters",
+     "label": "Spain pipeline"
+    }
+   ],
+   "exits": [
+    {
+     "label": "Homes and small firms",
+     "gwh": 1013.99454,
+     "share": 0.51501,
+     "prov": "meters"
+    },
+    {
+     "label": "Industry",
+     "gwh": 516.11833,
+     "share": 0.26214,
+     "prov": "meters"
+    },
+    {
+     "label": "Belgium",
+     "gwh": 268.36024,
+     "share": 0.1363,
+     "prov": "meters"
+    },
+    {
+     "label": "Switzerland",
+     "gwh": 109.35916,
+     "share": 0.05554,
+     "prov": "meters"
+    },
+    {
+     "label": "Germany",
+     "gwh": 39.06197,
+     "share": 0.01984,
+     "prov": "meters"
+    },
+    {
+     "label": "Into storage",
+     "gwh": 18.53434,
+     "share": 0.00941,
+     "prov": "meters"
+    }
+   ],
+   "trail": {
+    "legs": [
+     {
+      "from": "LNG-00003",
+      "to": "FR",
+      "path": [
+       [
+        2.3775,
+        51.0383
+       ],
+       [
+        2.453,
+        46.62
+       ]
+      ],
+      "by": {
+       "lng": 396.20897
+      }
+     },
+     {
+      "from": "LNG-00029",
+      "to": "FR",
+      "path": [
+       [
+        4.9486,
+        43.4403
+       ],
+       [
+        2.453,
+        46.62
+       ]
+      ],
+      "by": {
+       "lng": 311.01006
+      }
+     },
+     {
+      "from": "LNG-00024",
+      "to": "FR",
+      "path": [
+       [
+        -2.1478,
+        47.3292
+       ],
+       [
+        2.453,
+        46.62
+       ]
+      ],
+      "by": {
+       "lng": 105.24112
+      }
+     },
+     {
+      "from": "NO",
+      "to": "FR",
+      "path": [
+       [
+        2.4667,
+        58.1887
+       ],
+       [
+        2.3775,
+        51.0383
+       ],
+       [
+        2.453,
+        46.62
+       ]
+      ],
+      "by": {
+       "norway": 540.12435
+      }
+     }
+    ],
+    "ends": [
+     {
+      "label": "Storage",
+      "group": "storage",
+      "at": [
+       2.003,
+       46.62
+      ],
+      "gwh": 602.36724
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       2.3775,
+       51.0383
+      ],
+      "gwh": 396.20897
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       4.9486,
+       43.4403
+      ],
+      "gwh": 311.01006
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       -2.1478,
+       47.3292
+      ],
+      "gwh": 105.24112
+     },
+     {
+      "label": "Norway",
+      "group": "norway",
+      "at": [
+       2.4667,
+       58.1887
+      ],
+      "gwh": 540.12435
+     }
+    ]
+   }
+  },
+  "UK": {
+   "name": "United Kingdom",
+   "inflow": {
+    "gwh": 2874.5697,
+    "prov": "meters"
+   },
+   "notes": [],
+   "origins": [
+    {
+     "label": "Norway",
+     "group": "norway",
+     "share": 0.43432,
+     "gwh": 1248.49344,
+     "prov": "origins"
+    },
+    {
+     "label": "LNG",
+     "group": "lng",
+     "share": 0.35254,
+     "gwh": 1013.41418,
+     "prov": "origins",
+     "detail": "landed in United Kingdom 35.3%"
+    },
+    {
+     "label": "Own fields",
+     "group": "fields",
+     "share": 0.15202,
+     "gwh": 437.00462,
+     "prov": "origins"
+    },
+    {
+     "label": "Storage",
+     "group": "storage",
+     "share": 0.06111,
+     "gwh": 175.65747,
+     "prov": "origins",
+     "detail": "drawn in United Kingdom 6.1%"
+    }
+   ],
+   "entries": [
+    {
+     "gwh": 1248.49344,
+     "share": 0.43432,
+     "prov": "meters",
+     "label": "Norway pipeline",
+     "group": "norway"
+    },
+    {
+     "gwh": 1013.41418,
+     "share": 0.35254,
+     "prov": "meters",
+     "label": "LNG terminals",
+     "detail": "Milford Haven 726.2, Isle of Grain 287.2",
+     "group": "lng"
+    },
+    {
+     "gwh": 437.00462,
+     "share": 0.15202,
+     "prov": "meters",
+     "label": "Own fields",
+     "group": "fields"
+    },
+    {
+     "gwh": 175.65747,
+     "share": 0.06111,
+     "prov": "meters",
+     "label": "Out of storage",
+     "group": "storage"
+    }
+   ],
+   "exits": [
+    {
+     "label": "Homes and small firms",
+     "gwh": 1982.1147,
+     "share": 0.68953,
+     "prov": "meters"
+    },
+    {
+     "label": "Power plants",
+     "gwh": 577.71285,
+     "share": 0.20097,
+     "prov": "meters"
+    },
+    {
+     "label": "Ireland",
+     "gwh": 232.95556,
+     "share": 0.08104,
+     "prov": "meters"
+    },
+    {
+     "label": "Belgium",
+     "gwh": 157.93802,
+     "share": 0.05494,
+     "prov": "meters"
+    },
+    {
+     "label": "Into storage",
+     "gwh": 31.8272,
+     "share": 0.01107,
+     "prov": "meters"
+    },
+    {
+     "label": "Industry",
+     "gwh": 23.54073,
+     "share": 0.00819,
+     "prov": "meters"
+    }
+   ],
+   "trail": {
+    "legs": [
+     {
+      "from": "LNG-00049",
+      "to": "UK",
+      "path": [
+       [
+        -5.079,
+        51.72
+       ],
+       [
+        -2.507,
+        53.938
+       ]
+      ],
+      "by": {
+       "lng": 726.19112
+      }
+     },
+     {
+      "from": "LNG-00008",
+      "to": "UK",
+      "path": [
+       [
+        0.70318,
+        51.43325
+       ],
+       [
+        -2.507,
+        53.938
+       ]
+      ],
+      "by": {
+       "lng": 287.22305
+      }
+     },
+     {
+      "from": "NO",
+      "to": "UK",
+      "path": [
+       [
+        2.4667,
+        58.1887
+       ],
+       [
+        0.11978,
+        53.6548
+       ],
+       [
+        -2.507,
+        53.938
+       ]
+      ],
+      "by": {
+       "norway": 1248.49344
+      }
+     }
+    ],
+    "ends": [
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       -5.079,
+       51.72
+      ],
+      "gwh": 726.19112
+     },
+     {
+      "label": "LNG",
+      "group": "lng",
+      "at": [
+       0.70318,
+       51.43325
+      ],
+      "gwh": 287.22305
+     },
+     {
+      "label": "Fields",
+      "group": "fields",
+      "at": [
+       -2.057,
+       53.938
+      ],
+      "gwh": 437.00462
+     },
+     {
+      "label": "Storage",
+      "group": "storage",
+      "at": [
+       -2.957,
+       53.938
+      ],
+      "gwh": 175.65747
+     },
+     {
+      "label": "Norway",
+      "group": "norway",
+      "at": [
+       2.4667,
+       58.1887
+      ],
+      "gwh": 1248.49344
+     }
+    ]
+   }
+  }
+ }
+}

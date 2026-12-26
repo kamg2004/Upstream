@@ -14,6 +14,7 @@ A public globe that traces Europe's energy back to where it was produced. The fu
 - One fixed colour per origin, defined only in `site/src/origins.ts`.
 - `data/raw/` holds downloads exactly as they arrived. Never edit them.
 - ENTSOG: one request at a time, at least five seconds apart, retry on 503. Don't trust `meta.total`.
+- ENTSOG lists some gas more than once. Kamil chose on 26 December 2026 to leave those repeats out (`pipeline/duplicates.py`), so Germany and the Netherlands differ from the brief's table on purpose. The tests check both versions.
 - Keys live in `.env` and GitHub secrets, never in code.
 - Don't copy code from Electricity Maps or World Monitor (AGPL). God's Eye View is MIT: reuse is fine, its name and military look are not.
 

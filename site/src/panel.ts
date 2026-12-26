@@ -99,6 +99,6 @@ export function drawPanel(panel: HTMLElement, day: Day | null, country: string, 
       column(day, "Entered through", "GWh", zone.entries, (r) => one.format(r.gwh)),
       column(day, "Went to", "GWh", zone.exits, (r) => one.format(r.gwh))),
     details,
-    el("p", { class: "foot" }, `ENTSOG readings, retrieved ${longDate(day.retrieved)}. Press a number for its source.`),
+    el("p", { class: "foot" }, `ENTSOG readings, retrieved ${longDate(day.retrieved)}. Press a number for its source. The globe leaves out paths that carry less than 0.5% of the gas.`),
   );
 }

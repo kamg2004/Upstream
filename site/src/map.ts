@@ -18,11 +18,12 @@ const NUMERIC: Record<string, string> = { "056": "BE", "528": "NL", "276": "DE",
 
 const LAP = 6; // seconds for a pulse to run along a leg
 const TAIL = 0.35;
+const LIFT = 4000; // metres; keeps the dots above the lines that end in them
 
 interface Strand { path: [number, number][]; times: number[]; color: [number, number, number]; width: number }
 
 /** One strand per origin on every leg, side by side, each as wide as its volume. */
-function strands(zone: Zone): Strand[] {
+function strands(zone: Zone, degreesPerPixel: number): Strand[] {
   const out: Strand[] = [];
   const perGwh = 14 / Math.max(zone.inflow.gwh, 1);
   for (const leg of zone.trail.legs) {
@@ -32,7 +33,7 @@ function strands(zone: Zone): Strand[] {
     let edge = -total / 2;
     for (const [group, gwh] of parts) {
       const w = width(gwh);
-      const path = shift(curve(leg.path), (edge + w / 2) * 0.035);
+      const path = shift(curve(leg.path), (edge + w / 2) * degreesPerPixel);
       out.push({ path, times: path.map((_, i) => i / (path.length - 1)), color: rgb(GROUPS[group].color), width: w });
       edge += w;
     }
@@ -84,19 +85,31 @@ function shift(path: [number, number][], by: number): [number, number][] {
   });
 }
 
+/** Ends to name: where several of a kind sit close together, only the largest. */
+function named(ends: TrailEnd[]): TrailEnd[] {
+  const out: TrailEnd[] = [];
+  for (const e of [...ends].sort((a, b) => b.gwh - a.gwh))
+    if (!out.some((o) => o.label === e.label && Math.hypot((o.at[0] - e.at[0]) * 0.6, o.at[1] - e.at[1]) < 2.2)) out.push(e);
+  return out;
+}
+
 export class Globe {
   private map: GlobeMap;
   private overlay = new MapLibreOverlay({ interleaved: true, layers: [] });
   private zone: Zone | null = null;
   private lines: Strand[] = [];
+  private names: TrailEnd[] = [];
+  private framed: boolean;
   private frame = 0;
   private still = matchMedia("(prefers-reduced-motion: reduce)");
   readonly ready: Promise<void>;
 
   constructor(container: HTMLElement, camera: number[] | null, onPick: (code: string) => void, onMove: (camera: number[]) => void) {
     const [lon, lat, zoom, bearing, pitch] = camera ?? [6, 52, innerWidth < 760 ? 2.6 : 3.7, 0, 0];
+    this.framed = camera !== null; // a shared view keeps its own camera
     this.map = new GlobeMap({
       container,
+      canvasContextAttributes: { antialias: true },
       center: [lon, lat],
       zoom,
       bearing,
@@ -140,6 +153,10 @@ export class Globe {
       this.map.getCanvas().style.cursor = e.features?.[0]?.properties.code ? "pointer" : "";
     });
     this.map.on("mouseleave", "land", () => (this.map.getCanvas().style.cursor = ""));
+    this.map.on("zoomend", () => {
+      this.layTrail();
+      this.animate();
+    });
     this.map.on("moveend", () => {
       const c = this.map.getCenter();
       onMove([c.lng, c.lat, this.map.getZoom(), this.map.getBearing(), this.map.getPitch()]);
@@ -150,8 +167,31 @@ export class Globe {
     await this.ready;
     this.map.setFilter("chosen", ["==", ["get", "code"], country]);
     this.zone = zone;
-    this.lines = zone ? strands(zone) : [];
+    this.names = named(zone?.trail.ends ?? []);
+    this.layTrail();
     this.animate();
+    if (zone && !this.framed) this.turnTo(zone);
+    this.framed = false;
+  }
+
+  /** Strands sit side by side on screen, so their spacing depends on the zoom. */
+  private layTrail(): void {
+    const degreesPerPixel = (360 * Math.cos((this.map.getCenter().lat * Math.PI) / 180)) / (512 * 2 ** this.map.getZoom());
+    this.lines = this.zone ? strands(this.zone, degreesPerPixel) : [];
+  }
+
+  /** Turn the globe so that the whole trail is in view. */
+  private turnTo(zone: Zone): void {
+    const points = zone.trail.legs.flatMap((l) => l.path);
+    if (!points.length) return;
+    const lon = points.map((p) => p[0]);
+    const lat = points.map((p) => p[1]);
+    const small = this.map.getContainer().clientWidth < 760;
+    this.map.fitBounds([[Math.min(...lon), Math.min(...lat)], [Math.max(...lon), Math.max(...lat)]], {
+      padding: small ? { top: 170, bottom: 30, left: 40, right: 40 } : { top: 80, bottom: 60, left: 190, right: 60 },
+      maxZoom: 5.5,
+      duration: this.still.matches ? 0 : 900,
+    });
   }
 
   private animate(): void {
@@ -199,7 +239,7 @@ export class Globe {
         new ScatterplotLayer<TrailEnd>({
           id: "ends",
           data: ends,
-          getPosition: (d) => d.at,
+          getPosition: (d) => [...d.at, LIFT],
           getFillColor: (d) => rgb(GROUPS[d.group].color),
           getRadius: (d) => 4 + 14 * Math.sqrt(d.gwh * perGwh),
           radiusUnits: "pixels",
@@ -210,16 +250,21 @@ export class Globe {
         }),
         new TextLayer<TrailEnd>({
           id: "end-names",
-          data: ends,
-          getPosition: (d) => d.at,
+          data: this.names,
+          getPosition: (d) => [...d.at, LIFT],
           getText: (d) => d.label,
           getSize: 13,
           getColor: [232, 232, 230],
-          getPixelOffset: (d) => [0, -(12 + 14 * Math.sqrt(d.gwh * perGwh))],
+          // Storage and fields share a country's centre, so one name goes above and one below.
+          getTextAnchor: (d) => (d.group === "storage" ? "end" : d.group === "fields" ? "start" : "middle"),
+          getPixelOffset: (d) => {
+            const clear = 9 + 14 * Math.sqrt(d.gwh * perGwh);
+            return d.group === "storage" ? [6, -clear - 4] : d.group === "fields" ? [-6, clear + 6] : [0, -clear - 4];
+          },
           fontFamily: "IBM Plex Sans",
           fontWeight: 500,
           characterSet: "auto",
-          fontSettings: { sdf: true },
+          fontSettings: { sdf: true, fontSize: 64, buffer: 12, radius: 16 },
           outlineWidth: 3,
           outlineColor: [17, 19, 21],
         }),
