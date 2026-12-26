@@ -3,7 +3,7 @@
 from collections import defaultdict
 
 import pytest
-from duplicates import without_duplicates
+from corrections import corrected
 from entsog import RAW, load
 from publish import build
 from trace import trace
@@ -38,7 +38,7 @@ def briefed():
 
 @pytest.fixture(scope="module")
 def cleaned():
-    return {d: trace(without_duplicates(load(FROZEN, d))) for d in ("2026-12-22", "2026-12-24")}
+    return {d: trace(corrected(load(FROZEN, d))) for d in ("2026-12-22", "2026-12-24")}
 
 
 @pytest.mark.parametrize(
@@ -87,13 +87,31 @@ def test_only_the_netherlands_and_germany_change_much(briefed, cleaned):
 
 @pytest.mark.parametrize("date", ["2026-12-22", "2026-12-24"])
 def test_published_numbers_are_the_traced_ones(cleaned, date):
-    page = build(FROZEN, date, as_briefed=False)
+    page = build(FROZEN, date)
     for code, zone in page["zones"].items():
         # Origins that together stay below 0.05% would show as 0.0, so they aren't listed.
         assert 0.9995 < sum(r["share"] for r in zone["origins"]) < 1 + 1e-6
         assert sum(r["gwh"] for r in zone["entries"]) == pytest.approx(zone["inflow"]["gwh"], abs=0.3)
         shown = {r["label"]: 100 * r["share"] for r in zone["origins"]}
-        assert shown["Norway"] == pytest.approx(percent(cleaned[date], code)["NO"])
-        assert shown["LNG"] == pytest.approx(percent(cleaned[date], code)["lng"])
+        for label, origin in (("Norway", "NO"), ("LNG", "lng"), ("Algeria", "DZ")):
+            if label in shown:
+                assert shown[label] == pytest.approx(percent(cleaned[date], code)[origin])
         for row in zone["origins"] + zone["entries"] + zone["exits"]:
             assert row["prov"] in page["provenance"]
+
+
+def test_every_country_can_be_drawn():
+    page = build(FROZEN, "2026-12-24")
+    assert len(page["zones"]) >= 25
+    for leg in page["flows"]:
+        assert len(leg["path"]) >= 2
+
+
+def test_german_lng_agrees_with_gie(cleaned):
+    """GIE's final figure for 22 December is 400.2 GWh; Mukran counted twice gave 440."""
+    assert cleaned["2026-12-22"].entries["DE"]["lng"] == pytest.approx(400.2, rel=0.02)
+
+
+def test_spain_gets_algerian_gas(briefed, cleaned):
+    assert "DZ" not in briefed["2026-12-24"].mixes["ES"].shares
+    assert cleaned["2026-12-24"].entries["ES"]["DZ"] == pytest.approx(249.7, abs=0.1)

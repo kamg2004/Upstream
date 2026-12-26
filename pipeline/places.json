@@ -106,45 +106,45 @@
  },
  "LNG-00017": {
   "name": "Zeebrugge",
-  "lon": 3.20639,
-  "lat": 51.33028,
-  "source": "https://en.wikipedia.org/wiki/Zeebrugge",
-  "shows": "Town of the LNG terminal"
+  "lon": 3.2224,
+  "lat": 51.353,
+  "source": "https://www.gem.wiki/Zeebrugge_LNG_Terminal",
+  "shows": "Zeebrugge LNG Terminal, position from Global Energy Monitor"
  },
  "LNG-00027": {
   "name": "Rotterdam (Gate)",
-  "lon": 4.068889,
-  "lat": 51.971111,
+  "lon": 4.0689,
+  "lat": 51.9711,
   "source": "https://www.gem.wiki/Gate_LNG_Terminal",
-  "shows": "LNG terminal"
+  "shows": "Gate LNG Terminal, position from Global Energy Monitor"
  },
  "LNG-00068": {
   "name": "Eemshaven",
-  "lon": 6.83111,
-  "lat": 53.44833,
-  "source": "https://en.wikipedia.org/wiki/Eemshaven",
-  "shows": "Port of the LNG terminal"
+  "lon": 6.8492,
+  "lat": 53.4445,
+  "source": "https://www.gem.wiki/Eemshaven_FSRU",
+  "shows": "Eemshaven FSRU, position from Global Energy Monitor"
  },
  "LNG-00083": {
   "name": "Wilhelmshaven",
-  "lon": 8.10556,
-  "lat": 53.52861,
-  "source": "https://en.wikipedia.org/wiki/Wilhelmshaven",
-  "shows": "Town of the LNG terminals"
+  "lon": 8.1114,
+  "lat": 53.6416,
+  "source": "https://www.gem.wiki/Wilhelmshaven_FSRU",
+  "shows": "Wilhelmshaven FSRU, position from Global Energy Monitor"
  },
  "LNG-00079": {
   "name": "Mukran",
-  "lon": 13.64111,
-  "lat": 54.51639,
-  "source": "https://en.wikipedia.org/wiki/Sassnitz",
-  "shows": "Sassnitz, the town that Mukran port belongs to"
+  "lon": 13.5984,
+  "lat": 54.4784,
+  "source": "https://www.gem.wiki/Mukran_FSRU",
+  "shows": "Mukran FSRU, position from Global Energy Monitor"
  },
  "LNG-00060": {
   "name": "Brunsbüttel",
-  "lon": 9.13861,
-  "lat": 53.89639,
-  "source": "https://en.wikipedia.org/wiki/Brunsb%C3%BCttel",
-  "shows": "Town of the LNG terminal"
+  "lon": 9.171,
+  "lat": 53.8873,
+  "source": "https://www.gem.wiki/Brunsbüttel_FSRU",
+  "shows": "Brunsbüttel FSRU, position from Global Energy Monitor"
  },
  "LNG-00078": {
   "name": "Stade",
@@ -155,38 +155,38 @@
  },
  "LNG-00003": {
   "name": "Dunkirk",
-  "lon": 2.3775,
-  "lat": 51.0383,
-  "source": "https://en.wikipedia.org/wiki/Dunkirk",
-  "shows": "Town of the LNG terminal"
+  "lon": 2.1965,
+  "lat": 51.0336,
+  "source": "https://www.gem.wiki/Dunkirk_LNG_Terminal",
+  "shows": "Dunkirk LNG Terminal, position from Global Energy Monitor"
  },
  "LNG-00024": {
   "name": "Montoir-de-Bretagne",
-  "lon": -2.1478,
-  "lat": 47.3292,
-  "source": "https://en.wikipedia.org/wiki/Montoir-de-Bretagne",
-  "shows": "Town of the LNG terminal"
+  "lon": -2.1428,
+  "lat": 47.303,
+  "source": "https://www.gem.wiki/Montoir_LNG_Terminal",
+  "shows": "Montoir LNG Terminal, position from Global Energy Monitor"
  },
  "LNG-00029": {
   "name": "Fos-sur-Mer",
-  "lon": 4.9486,
-  "lat": 43.4403,
-  "source": "https://en.wikipedia.org/wiki/Fos-sur-Mer",
-  "shows": "Town of the LNG terminals"
+  "lon": 4.901,
+  "lat": 43.4196,
+  "source": "https://www.gem.wiki/Fos_Cavaou_LNG_Terminal",
+  "shows": "Fos Cavaou LNG Terminal, position from Global Energy Monitor"
  },
  "LNG-00049": {
   "name": "Milford Haven",
-  "lon": -5.079,
-  "lat": 51.72,
-  "source": "https://en.wikipedia.org/wiki/South_Hook_LNG_terminal",
-  "shows": "South Hook, the larger of the two terminals there"
+  "lon": -5.0763,
+  "lat": 51.7152,
+  "source": "https://www.gem.wiki/South_Hook_LNG_Terminal",
+  "shows": "South Hook LNG Terminal, position from Global Energy Monitor"
  },
  "LNG-00008": {
   "name": "Isle of Grain",
-  "lon": 0.703179,
-  "lat": 51.433253,
-  "source": "https://en.wikipedia.org/wiki/Isle_of_Grain",
-  "shows": "Former pier on the Isle of Grain, near the LNG terminal"
+  "lon": 0.6799,
+  "lat": 51.4511,
+  "source": "https://www.gem.wiki/Grain_LNG_Terminal",
+  "shows": "Grain LNG Terminal, position from Global Energy Monitor"
  },
  "UK": {
   "name": "United Kingdom",
@@ -227,6 +227,776 @@
   "name": "Belgium",
   "lon": 4.639,
   "lat": 50.639,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "wegscheid": {
+  "name": "Wegscheid",
+  "lon": 13.7873,
+  "lat": 48.6014,
+  "source": "https://www.geonames.org/2813344",
+  "shows": "Town near the crossing between Germany and Austria (Oberkappel)"
+ },
+ "mosonmagyarovar": {
+  "name": "Mosonmagyaróvár",
+  "lon": 17.2699,
+  "lat": 47.8679,
+  "source": "https://www.geonames.org/3047896",
+  "shows": "Town near the crossing between Austria and Hungary"
+ },
+ "tarvisio": {
+  "name": "Tarvisio",
+  "lon": 13.5869,
+  "lat": 46.5057,
+  "source": "https://www.geonames.org/3165912",
+  "shows": "Town near the crossing between Italy and Austria"
+ },
+ "cersak": {
+  "name": "Ceršak",
+  "lon": 15.6692,
+  "lat": 46.6992,
+  "source": "https://www.geonames.org/3202674",
+  "shows": "Town near the crossing between Austria and Slovenia"
+ },
+ "marchegg": {
+  "name": "Marchegg",
+  "lon": 16.9105,
+  "lat": 48.2622,
+  "source": "https://www.geonames.org/2771970",
+  "shows": "Town near the crossing between Slovakia and Austria (Baumgarten an der March)"
+ },
+ "petrich": {
+  "name": "Petrich",
+  "lon": 23.207,
+  "lat": 41.3985,
+  "source": "https://www.geonames.org/728288",
+  "shows": "Town near the crossing between Bulgaria and Greece (Kulata)"
+ },
+ "komotini": {
+  "name": "Komotiní",
+  "lon": 25.4059,
+  "lat": 41.1176,
+  "source": "https://www.geonames.org/735640",
+  "shows": "Town where pipelines branch off to Bulgaria"
+ },
+ "nea-mesimvria": {
+  "name": "Néa Mesimvría",
+  "lon": 22.769,
+  "lat": 40.7516,
+  "source": "https://www.geonames.org/735002",
+  "shows": "Town where the Trans Adriatic Pipeline feeds Greece"
+ },
+ "melendugno": {
+  "name": "Melendugno",
+  "lon": 18.338,
+  "lat": 40.2725,
+  "source": "https://www.geonames.org/3173630",
+  "shows": "Town where the Trans Adriatic Pipeline lands"
+ },
+ "negru-voda": {
+  "name": "Negru Vodă",
+  "lon": 28.2,
+  "lat": 43.8167,
+  "source": "https://www.geonames.org/672343",
+  "shows": "Town near the crossing between Bulgaria and Romania"
+ },
+ "kyustendil": {
+  "name": "Kyustendil",
+  "lon": 22.6922,
+  "lat": 42.2831,
+  "source": "https://www.geonames.org/729730",
+  "shows": "Town near the crossing between Bulgaria and North Macedonia"
+ },
+ "dimitrovgrad": {
+  "name": "Dimitrovgrad",
+  "lon": 22.7756,
+  "lat": 43.0142,
+  "source": "https://www.geonames.org/791487",
+  "shows": "Town near the crossing between Bulgaria and Serbia"
+ },
+ "olbernhau": {
+  "name": "Olbernhau",
+  "lon": 13.3425,
+  "lat": 50.6587,
+  "source": "https://www.geonames.org/2857484",
+  "shows": "Town near the crossing between Germany and Czechia (Brandov)"
+ },
+ "faxe": {
+  "name": "Faxe",
+  "lon": 12.1193,
+  "lat": 55.2556,
+  "source": "https://www.geonames.org/2622372",
+  "shows": "Town where the Baltic Pipe leaves Denmark"
+ },
+ "paldiski": {
+  "name": "Paldiski",
+  "lon": 24.0531,
+  "lat": 59.3567,
+  "source": "https://www.geonames.org/589663",
+  "shows": "Town where the Balticconnector leaves Estonia"
+ },
+ "inga": {
+  "name": "Ingå",
+  "lon": 24.0046,
+  "lat": 60.0459,
+  "source": "https://www.geonames.org/656652",
+  "shows": "Town where the Balticconnector and the Inkoo LNG terminal are"
+ },
+ "irun": {
+  "name": "Irun",
+  "lon": -1.7894,
+  "lat": 43.339,
+  "source": "https://www.geonames.org/3120304",
+  "shows": "Town near the crossing between Spain and France"
+ },
+ "badajoz": {
+  "name": "Badajoz",
+  "lon": -6.9706,
+  "lat": 38.8779,
+  "source": "https://www.geonames.org/2521420",
+  "shows": "Town near the crossing between Spain and Portugal"
+ },
+ "tarifa": {
+  "name": "Tarifa",
+  "lon": -5.607,
+  "lat": 36.0139,
+  "source": "https://www.geonames.org/2510599",
+  "shows": "Town where the pipeline to Morocco leaves Spain"
+ },
+ "moffat": {
+  "name": "Moffat",
+  "lon": -3.4414,
+  "lat": 55.3353,
+  "source": "https://www.geonames.org/2642384",
+  "shows": "Town where the pipelines to Ireland branch off"
+ },
+ "rogatec": {
+  "name": "Rogatec",
+  "lon": 15.6986,
+  "lat": 46.2277,
+  "source": "https://www.geonames.org/3191578",
+  "shows": "Town near the crossing between Croatia and Slovenia"
+ },
+ "siklos": {
+  "name": "Siklós",
+  "lon": 18.2975,
+  "lat": 45.855,
+  "source": "https://www.geonames.org/3045364",
+  "shows": "Town near the crossing between Croatia and Hungary (Drávaszerdahely)"
+ },
+ "csanadpalota": {
+  "name": "Csanádpalota",
+  "lon": 20.7333,
+  "lat": 46.25,
+  "source": "https://www.geonames.org/721861",
+  "shows": "Town near the crossing between Romania and Hungary"
+ },
+ "balassagyarmat": {
+  "name": "Balassagyarmat",
+  "lon": 19.2961,
+  "lat": 48.073,
+  "source": "https://www.geonames.org/3055601",
+  "shows": "Town near the crossing between Hungary and Slovakia"
+ },
+ "joniskis": {
+  "name": "Joniškis",
+  "lon": 23.6154,
+  "lat": 56.2394,
+  "source": "https://www.geonames.org/598796",
+  "shows": "Town near the crossing between Lithuania and Latvia"
+ },
+ "sejny": {
+  "name": "Sejny",
+  "lon": 23.347,
+  "lat": 54.108,
+  "source": "https://www.geonames.org/759503",
+  "shows": "Town near the crossing between Lithuania and Poland"
+ },
+ "sakiai": {
+  "name": "Šakiai",
+  "lon": 23.0478,
+  "lat": 54.9534,
+  "source": "https://www.geonames.org/595044",
+  "shows": "Town near the crossing between Lithuania and Kaliningrad"
+ },
+ "gorlitz": {
+  "name": "Görlitz",
+  "lon": 14.9885,
+  "lat": 51.1552,
+  "source": "https://www.geonames.org/2918987",
+  "shows": "Town near the crossing between Germany and Poland (Lasów)"
+ },
+ "gorizia": {
+  "name": "Gorizia",
+  "lon": 13.6217,
+  "lat": 45.9409,
+  "source": "https://www.geonames.org/3175986",
+  "shows": "Town near the crossing between Italy and Slovenia"
+ },
+ "formazza": {
+  "name": "Formazza",
+  "lon": 8.4257,
+  "lat": 46.3769,
+  "source": "https://www.geonames.org/3176741",
+  "shows": "Town near the crossing between Switzerland and Italy (Gries Pass)"
+ },
+ "ungheni": {
+  "name": "Ungheni",
+  "lon": 27.8001,
+  "lat": 47.2102,
+  "source": "https://www.geonames.org/617180",
+  "shows": "Town near the crossing between Romania and Moldova"
+ },
+ "cieszyn": {
+  "name": "Cieszyn",
+  "lon": 18.6321,
+  "lat": 49.7513,
+  "source": "https://www.geonames.org/3101321",
+  "shows": "Town near the crossing between Czechia and Poland"
+ },
+ "mazara": {
+  "name": "Mazara del Vallo",
+  "lon": 12.5899,
+  "lat": 37.6553,
+  "source": "https://www.geonames.org/2524205",
+  "shows": "Town where the pipeline from Algeria through Tunisia lands"
+ },
+ "almeria": {
+  "name": "Almería",
+  "lon": -2.4597,
+  "lat": 36.8381,
+  "source": "https://www.geonames.org/2521886",
+  "shows": "Town where the Medgaz pipeline from Algeria lands"
+ },
+ "gela": {
+  "name": "Gela",
+  "lon": 14.2404,
+  "lat": 37.0738,
+  "source": "https://www.geonames.org/2524653",
+  "shows": "Town where the pipeline from Libya lands"
+ },
+ "feres": {
+  "name": "Féres",
+  "lon": 26.1723,
+  "lat": 40.8931,
+  "source": "https://www.geonames.org/736261",
+  "shows": "Town near the crossing between Turkey and Greece (Kipi)"
+ },
+ "malko-tarnovo": {
+  "name": "Malko Tarnovo",
+  "lon": 27.5248,
+  "lat": 41.9796,
+  "source": "https://www.geonames.org/729322",
+  "shows": "Town near the crossing between Turkey and Bulgaria (Strandzha)"
+ },
+ "roszke": {
+  "name": "Röszke",
+  "lon": 20.0337,
+  "lat": 46.188,
+  "source": "https://www.geonames.org/716028",
+  "shows": "Town near the crossing between Serbia and Hungary (Horgoš)"
+ },
+ "salcininkai": {
+  "name": "Šalčininkai",
+  "lon": 25.3868,
+  "lat": 54.3086,
+  "source": "https://www.geonames.org/595016",
+  "shows": "Town near the crossing between Belarus and Lithuania (Kotlovka)"
+ },
+ "varde": {
+  "name": "Varde",
+  "lon": 8.4807,
+  "lat": 55.6211,
+  "source": "https://www.geonames.org/2610726",
+  "shows": "Town near the North Sea landing"
+ },
+ "berehove": {
+  "name": "Berehove",
+  "lon": 22.6445,
+  "lat": 48.2051,
+  "source": "https://www.geonames.org/712423",
+  "shows": "Town near the crossing between Ukraine and Hungary"
+ },
+ "przemysl": {
+  "name": "Przemyśl",
+  "lon": 22.7673,
+  "lat": 49.785,
+  "source": "https://www.geonames.org/761168",
+  "shows": "Town near the crossing between Ukraine and Poland"
+ },
+ "isaccea": {
+  "name": "Isaccea",
+  "lon": 28.4667,
+  "lat": 45.2667,
+  "source": "https://www.geonames.org/675495",
+  "shows": "Town near the crossing between Romania and Ukraine"
+ },
+ "kapusany": {
+  "name": "Veľké Kapušany",
+  "lon": 22.0804,
+  "lat": 48.552,
+  "source": "https://www.geonames.org/723265",
+  "shows": "Town near the crossing between Ukraine and Slovakia"
+ },
+ "flensburg": {
+  "name": "Flensburg",
+  "lon": 9.4372,
+  "lat": 54.788,
+  "source": "https://www.geonames.org/2926271",
+  "shows": "Town near the crossing between Denmark and Germany (Ellund)"
+ },
+ "zuwarah": {
+  "name": "Zuwarah",
+  "lon": 12.082,
+  "lat": 32.9312,
+  "source": "https://www.geonames.org/2208425",
+  "shows": "Town near Mellitah, where the pipeline to Italy starts; stands for all gas from Libya"
+ },
+ "sangachal": {
+  "name": "Sanqaçal",
+  "lon": 49.4639,
+  "lat": 40.1699,
+  "source": "https://www.geonames.org/585146",
+  "shows": "Town of the Sangachal terminal; stands for all gas from Azerbaijan"
+ },
+ "anapa": {
+  "name": "Anapa",
+  "lon": 37.3162,
+  "lat": 44.895,
+  "source": "https://www.geonames.org/582182",
+  "shows": "Town near the start of TurkStream; stands for all gas from Russia"
+ },
+ "LNG-00026": {
+  "name": "Sines",
+  "lon": -8.8435,
+  "lat": 37.9419,
+  "source": "https://www.gem.wiki/Sines_LNG_Terminal",
+  "shows": "Sines LNG Terminal, position from Global Energy Monitor"
+ },
+ "LNG-00030": {
+  "name": "Klaipėda",
+  "lon": 21.1376,
+  "lat": 55.6645,
+  "source": "https://www.gem.wiki/Klaipeda_FSRU",
+  "shows": "Klaipeda FSRU, position from Global Energy Monitor"
+ },
+ "LNG-00006": {
+  "name": "Świnoujście",
+  "lon": 14.2947,
+  "lat": 53.9092,
+  "source": "https://www.gem.wiki/%c5%9awinouj%c5%9bcie_Polskie_LNG_Terminal",
+  "shows": "Świnoujście Polskie LNG Terminal, position from Global Energy Monitor"
+ },
+ "LNG-00011": {
+  "name": "Hamina",
+  "lon": 27.1598,
+  "lat": 60.518,
+  "source": "https://www.gem.wiki/Hamina_LNG_Terminal",
+  "shows": "Hamina LNG Terminal, position from Global Energy Monitor"
+ },
+ "LNG-00072": {
+  "name": "Inkoo",
+  "lon": 23.919,
+  "lat": 60.0146,
+  "source": "https://www.gem.wiki/Inkoo_FSRU",
+  "shows": "Inkoo FSRU, position from Global Energy Monitor"
+ },
+ "LNG-00014": {
+  "name": "Revithoussa",
+  "lon": 23.4023,
+  "lat": 37.96,
+  "source": "https://www.gem.wiki/Revithoussa_LNG_Terminal",
+  "shows": "Revithoussa LNG Terminal, position from Global Energy Monitor"
+ },
+ "LNG-00042": {
+  "name": "Alexandroupoli",
+  "lon": 25.7162,
+  "lat": 40.7597,
+  "source": "https://www.gem.wiki/Alexandroupolis_FSRU",
+  "shows": "Alexandroupolis FSRU, position from Global Energy Monitor"
+ },
+ "LNG-00004": {
+  "name": "Livorno",
+  "lon": 9.9889,
+  "lat": 43.6444,
+  "source": "https://www.gem.wiki/Toscana_FSRU",
+  "shows": "Toscana FSRU, position from Global Energy Monitor"
+ },
+ "LNG-00015": {
+  "name": "Adriatic LNG",
+  "lon": 12.5861,
+  "lat": 45.0917,
+  "source": "https://www.gem.wiki/Adriatic_LNG_Terminal",
+  "shows": "Adriatic LNG Terminal, position from Global Energy Monitor"
+ },
+ "LNG-00019": {
+  "name": "Panigaglia",
+  "lon": 9.8309,
+  "lat": 44.0743,
+  "source": "https://www.gem.wiki/Panigaglia_LNG_Terminal",
+  "shows": "Panigaglia LNG Terminal, position from Global Energy Monitor"
+ },
+ "LNG-00069": {
+  "name": "Piombino",
+  "lon": 10.5598,
+  "lat": 42.9401,
+  "source": "https://www.gem.wiki/Piombino_FSRU",
+  "shows": "Piombino FSRU, position from Global Energy Monitor"
+ },
+ "LNG-00082": {
+  "name": "Ravenna",
+  "lon": 12.3974,
+  "lat": 44.4636,
+  "source": "https://www.gem.wiki/Ravenna_FSRU",
+  "shows": "Ravenna FSRU, position from Global Energy Monitor"
+ },
+ "LNG-00023": {
+  "name": "Sagunto",
+  "lon": -0.2152,
+  "lat": 39.6329,
+  "source": "https://www.gem.wiki/Sagunto_LNG_Terminal",
+  "shows": "Sagunto LNG Terminal, position from Global Energy Monitor"
+ },
+ "LNG-00018": {
+  "name": "Huelva",
+  "lon": -6.911,
+  "lat": 37.1735,
+  "source": "https://www.gem.wiki/Huelva_LNG_Terminal",
+  "shows": "Huelva LNG Terminal, position from Global Energy Monitor"
+ },
+ "LNG-00021": {
+  "name": "Mugardos",
+  "lon": -8.2395,
+  "lat": 43.4613,
+  "source": "https://www.gem.wiki/Mugardos_LNG_Terminal",
+  "shows": "Mugardos LNG Terminal, position from Global Energy Monitor"
+ },
+ "LNG-00013": {
+  "name": "Bilbao",
+  "lon": -3.0947,
+  "lat": 43.3612,
+  "source": "https://www.gem.wiki/Bilbao_LNG_Terminal",
+  "shows": "Bilbao LNG Terminal, position from Global Energy Monitor"
+ },
+ "LNG-00016": {
+  "name": "Gijón",
+  "lon": -5.6934,
+  "lat": 43.5696,
+  "source": "https://www.gem.wiki/El_Musel_LNG_Terminal",
+  "shows": "El Musel LNG Terminal, position from Global Energy Monitor"
+ },
+ "LNG-00022": {
+  "name": "Cartagena",
+  "lon": -0.9595,
+  "lat": 37.5746,
+  "source": "https://www.gem.wiki/Cartagena_LNG_Terminal_(Spain)",
+  "shows": "Cartagena LNG Terminal (Spain), position from Global Energy Monitor"
+ },
+ "LNG-00012": {
+  "name": "Barcelona",
+  "lon": 2.1583,
+  "lat": 41.3394,
+  "source": "https://www.gem.wiki/Barcelona_LNG_Terminal",
+  "shows": "Barcelona LNG Terminal, position from Global Energy Monitor"
+ },
+ "LNG-00032": {
+  "name": "Krk",
+  "lon": 14.5341,
+  "lat": 45.2011,
+  "source": "https://www.gem.wiki/Krk_FSRU",
+  "shows": "Krk FSRU, position from Global Energy Monitor"
+ },
+ "maastricht": {
+  "name": "Maastricht",
+  "lon": 5.6889,
+  "lat": 50.8483,
+  "source": "https://www.geonames.org/2751283",
+  "shows": "Town near the power lines between Belgium and the Netherlands"
+ },
+ "avelgem": {
+  "name": "Avelgem",
+  "lon": 3.445,
+  "lat": 50.7762,
+  "source": "https://www.geonames.org/2802871",
+  "shows": "Town of the power lines between Belgium and France"
+ },
+ "aubange": {
+  "name": "Aubange",
+  "lon": 5.8049,
+  "lat": 49.5665,
+  "source": "https://www.geonames.org/2802990",
+  "shows": "Town of the power lines between Belgium and Luxembourg"
+ },
+ "brugge": {
+  "name": "Brugge",
+  "lon": 3.2242,
+  "lat": 51.2089,
+  "source": "https://www.geonames.org/2800931",
+  "shows": "Town near the start of the Nemo Link cable to the UK"
+ },
+ "aachen": {
+  "name": "Aachen",
+  "lon": 6.0834,
+  "lat": 50.7766,
+  "source": "https://www.geonames.org/3247449",
+  "shows": "Town near the ALEGrO cable between Belgium and Germany"
+ },
+ "hassi-rmel": {
+  "name": "Hassi R'Mel",
+  "lon": 3.1706,
+  "lat": 32.9472,
+  "source": "https://en.wikipedia.org/wiki/Hassi_R%27Mel_gas_field",
+  "shows": "Algeria's largest gas field; stands for all gas from Algeria"
+ },
+ "UA": {
+  "name": "Ukraine",
+  "lon": 31.253,
+  "lat": 49.16,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "TR": {
+  "name": "Turkey",
+  "lon": 35.422,
+  "lat": 38.991,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "SE": {
+  "name": "Sweden",
+  "lon": 16.735,
+  "lat": 62.825,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "ES": {
+  "name": "Spain",
+  "lon": -3.563,
+  "lat": 40.4,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "SK": {
+  "name": "Slovakia",
+  "lon": 19.479,
+  "lat": 48.705,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "SI": {
+  "name": "Slovenia",
+  "lon": 14.805,
+  "lat": 46.116,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "RS": {
+  "name": "Serbia",
+  "lon": 20.789,
+  "lat": 44.222,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "RO": {
+  "name": "Romania",
+  "lon": 24.973,
+  "lat": 45.853,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "PT": {
+  "name": "Portugal",
+  "lon": -7.978,
+  "lat": 39.677,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "PL": {
+  "name": "Poland",
+  "lon": 19.39,
+  "lat": 52.128,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "NORWAY": {
+  "name": "Norway",
+  "lon": 13.909,
+  "lat": 64.238,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "MA": {
+  "name": "Morocco",
+  "lon": -8.456,
+  "lat": 29.837,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "ME": {
+  "name": "Montenegro",
+  "lon": 19.239,
+  "lat": 42.789,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "MD": {
+  "name": "Moldova",
+  "lon": 28.457,
+  "lat": 47.195,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "MT": {
+  "name": "Malta",
+  "lon": 14.444,
+  "lat": 35.89,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "MK": {
+  "name": "Macedonia",
+  "lon": 21.682,
+  "lat": 41.595,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "LU": {
+  "name": "Luxembourg",
+  "lon": 6.072,
+  "lat": 49.767,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "LT": {
+  "name": "Lithuania",
+  "lon": 23.892,
+  "lat": 55.326,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "LV": {
+  "name": "Latvia",
+  "lon": 24.912,
+  "lat": 56.851,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "XK": {
+  "name": "Kosovo",
+  "lon": 20.873,
+  "lat": 42.571,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "IT": {
+  "name": "Italy",
+  "lon": 12.148,
+  "lat": 43.53,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "IE": {
+  "name": "Ireland",
+  "lon": -8.135,
+  "lat": 53.174,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "IS": {
+  "name": "Iceland",
+  "lon": -18.574,
+  "lat": 64.996,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "HU": {
+  "name": "Hungary",
+  "lon": 19.396,
+  "lat": 47.163,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "GR": {
+  "name": "Greece",
+  "lon": 22.585,
+  "lat": 39.479,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "GE": {
+  "name": "Georgia",
+  "lon": 43.508,
+  "lat": 42.169,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "FI": {
+  "name": "Finland",
+  "lon": 26.283,
+  "lat": 64.505,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "EE": {
+  "name": "Estonia",
+  "lon": 25.832,
+  "lat": 58.686,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "DK": {
+  "name": "Denmark",
+  "lon": 9.356,
+  "lat": 56.241,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "CZ": {
+  "name": "Czechia",
+  "lon": 15.312,
+  "lat": 49.733,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "CY": {
+  "name": "Cyprus",
+  "lon": 33.006,
+  "lat": 34.917,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "HR": {
+  "name": "Croatia",
+  "lon": 16.424,
+  "lat": 45.16,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "BG": {
+  "name": "Bulgaria",
+  "lon": 25.215,
+  "lat": 42.769,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "BA": {
+  "name": "Bosnia and Herz.",
+  "lon": 17.769,
+  "lat": 44.174,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "AT": {
+  "name": "Austria",
+  "lon": 14.126,
+  "lat": 47.586,
+  "source": "https://github.com/topojson/world-atlas",
+  "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
+ },
+ "AL": {
+  "name": "Albania",
+  "lon": 20.05,
+  "lat": 41.142,
   "source": "https://github.com/topojson/world-atlas",
   "shows": "Centre of the country's largest landmass, calculated from the world-atlas shape"
  }

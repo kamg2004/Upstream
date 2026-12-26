@@ -150,7 +150,7 @@ site/public/data/  JSON that the pipeline writes and the site reads
 - Keys 1 to 5 switch modes. The address bar stores the mode, country, date and camera, so I can share any view.
 - Every mode has a plain table with the same numbers.
 - It works on a phone and by keyboard, and stands still for people who've asked their system for less motion.
-- A credits page lists every source with its credit line.
+- Show the source right under each chart and panel, as well as on a credits page that lists every source with its credit line. GIE makes this a condition for using its data.
 
 ## Steps
 

@@ -1,4 +1,4 @@
-"""Readings in the ENTSOG feed that count the same gas twice.
+"""Readings in the ENTSOG feed that would mislead the trace if taken as they are.
 
 Pipelines shared by several operators, and virtual points that sit on top of
 real ones, put the same gas in the feed more than once. Adding them all up
@@ -8,11 +8,15 @@ Only duplicates that can be shown from the feed itself are removed:
 
 1. ENTSOG names the twin (`same_as`) and the two readings agree.
 2. The pairs below, checked on 22 and 24 December 2026.
+
+One point is also relabelled: the pipeline from Algeria that lands at Almeria is
+listed as gas going from Spain to Spain.
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterable
+from dataclasses import replace
 
 from entsog import Reading
 
@@ -46,13 +50,20 @@ KNOWN = {
         "NL-TSO-0001/ITP-00555",
         "VIP BENE is Zelzate less Zandvliet and 's Gravenvoeren (176.3 - 28.0 - 25.0 = 123.3), as Belgium reports",
     ),
+    ("DE-TSO-0018/LNG-00079", "entry"): (
+        "DE-TSO-0001/LNG-00079",
+        "Mukran: two operators report the terminal's whole output. On 22 December each had 37 GWh and GIE's final figure for the terminal is 34.4",
+    ),
     ("NL-TSO-0001/ITP-00088", "exit"): ("NL-TSO-0001/ITP-00555", "Zandvliet H is netted in VIP BENE"),
     ("NL-TSO-0001/ITP-00258", "exit"): ("NL-TSO-0001/ITP-00555", "'s Gravenvoeren is netted in VIP BENE"),
 }
 
 
-def without_duplicates(readings: Iterable[Reading]) -> list[Reading]:
-    readings = list(readings)
+MEDGAZ = "ITP-00048"  # Almeria
+
+
+def corrected(readings: Iterable[Reading]) -> list[Reading]:
+    readings = [replace(r, neighbour="DZ") if r.point == MEDGAZ else r for r in readings]
     gwh = {(f"{r.operator}/{r.point}", r.direction): r.gwh for r in readings}
 
     def counted_elsewhere(r: Reading) -> bool:
