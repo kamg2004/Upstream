@@ -1,0 +1,27 @@
+{
+  "name": "upstream-site",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@deck.gl/core": "^10.0.0",
+    "@deck.gl/geo-layers": "^10.0.0",
+    "@deck.gl/layers": "^10.0.0",
+    "@deck.gl/maplibre": "^10.0.0",
+    "@fontsource/ibm-plex-sans": "^6.0.0",
+    "maplibre-gl": "^6.23.1",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.16",
+    "@types/topojson-client": "^3.1.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
