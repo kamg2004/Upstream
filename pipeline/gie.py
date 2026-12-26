@@ -23,6 +23,8 @@ def parse(answers: dict[str, dict], day: str) -> dict[str, dict]:
     for kind, answer in answers.items():
         for region in answer["data"]:
             for c in region.get("children") or []:
+                if c["code"].endswith("*") and c["code"] not in CODES:
+                    continue  # a second row for a country, on another way of counting
                 if c["status"] not in QUALITY or c["gasDayStart"] != day:
                     continue  # N means GIE has no data
                 row = storage(c) if kind == "storage" else lng(c)

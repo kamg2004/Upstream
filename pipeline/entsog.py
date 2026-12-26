@@ -9,11 +9,11 @@ from __future__ import annotations
 import gzip
 import json
 import time
-import urllib.error
-import urllib.request
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
+
+from web import get
 
 API = "https://transparency.entsog.eu/api/v1"
 RAW = Path(__file__).resolve().parents[1] / "data" / "raw"
@@ -49,28 +49,16 @@ class Reading:
 
 def download(days: list[str], folder: Path | None = None) -> Path:
     """Save the raw answers for the given gas days, one request at a time."""
-    folder = folder or RAW / date.today().isoformat()
+    folder = folder or RAW / "live" / date.today().isoformat()
     folder.mkdir(parents=True, exist_ok=True)
     wanted = {f"entsog-flows-{d}.json.gz": flows_url(d) for d in days}
     wanted["entsog-points.json.gz"] = POINTS_URL
     for name, url in wanted.items():
-        body = _get(url)
+        body = get(url, pause=2 * PAUSE)
         rows_of(json.loads(body))  # fails here rather than after saving junk
         (folder / name).write_bytes(gzip.compress(body, mtime=0))
         time.sleep(PAUSE)
     return folder
-
-
-def _get(url: str, tries: int = 5) -> bytes:
-    for attempt in range(1, tries + 1):
-        try:
-            with urllib.request.urlopen(url, timeout=120) as answer:
-                return answer.read()
-        except (urllib.error.URLError, TimeoutError):
-            if attempt == tries:
-                raise
-            time.sleep(PAUSE * 2**attempt)
-    raise AssertionError("unreachable")
 
 
 def rows_of(answer: dict) -> list[dict]:

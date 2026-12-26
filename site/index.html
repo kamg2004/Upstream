@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
-    <meta name="description" content="Pick a European country and see where its gas was really produced, traced back through every country it passed." />
+    <meta name="description" content="Pick a European country and see where its energy was really produced, traced back through every country it passed." />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <title>Upstream</title>
     <script type="module" src="/src/main.ts"></script>
@@ -14,11 +14,22 @@
       <div id="map" aria-hidden="true"></div>
       <header id="top">
         <h1>Upstream</h1>
-        <p>Where Europe's gas was really produced</p>
-        <div id="dates" role="group" aria-label="Gas day"></div>
-        <div id="countries" role="group" aria-label="Country"></div>
+        <p id="subject"></p>
+        <nav id="modes" aria-label="Mode"></nav>
+        <div id="controls">
+          <select id="country" aria-label="Country"></select>
+          <span id="day">
+            <button type="button" id="before" aria-label="Day before">‹</button>
+            <input type="date" id="date" aria-label="Day" />
+            <button type="button" id="after" aria-label="Day after">›</button>
+          </span>
+        </div>
+        <div id="more">
+          <button type="button" id="scenes">Guided scenes</button>
+          <button type="button" id="credits">Sources and credits</button>
+        </div>
       </header>
-      <section id="panel" aria-live="polite" aria-label="Gas origins"></section>
+      <section id="panel" tabindex="-1" aria-label="Figures"></section>
     </main>
     <div id="source-card" popover></div>
   </body>

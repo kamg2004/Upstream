@@ -8,6 +8,7 @@ from pathlib import Path
 
 from corrections import corrected
 from entsog import Reading, flows_url, load
+from eurostat import LNG_MONTHLY
 from trace import STOPS, TAP, TURKISH_GAS, Day, trace
 
 OUT = Path(__file__).resolve().parents[1] / "site" / "public" / "data"
@@ -258,8 +259,8 @@ def notes_for(day: Day, zone: str, repeated: float, readings: list[Reading]) -> 
     return notes
 
 
-def build(raw: Path, date: str, as_briefed: bool = False, suppliers: dict | None = None, tanks: dict | None = None) -> dict:
-    """The page data of one gas day. `suppliers` and `tanks` come from Eurostat and GIE."""
+def build(raw: Path, date: str, as_briefed: bool = False, suppliers: dict | None = None) -> dict:
+    """The page data of one gas day. `suppliers` comes from Eurostat."""
     everything = load(raw, date)
     readings = everything if as_briefed else corrected(everything)
     day, full = trace(readings), trace(everything)
@@ -274,7 +275,7 @@ def build(raw: Path, date: str, as_briefed: bool = False, suppliers: dict | None
     }
     return {
         "date": date,
-        "retrieved": raw.name if raw.name[:2] == "20" else None,
+        "retrieved": raw.name,
         "provenance": {
             "meters": source | {
                 "kind": "measured",
@@ -283,6 +284,14 @@ def build(raw: Path, date: str, as_briefed: bool = False, suppliers: dict | None
             "origins": source | {
                 "kind": "calculated",
                 "note": "Calculated by Upstream from the meter readings, assuming that gas mixes evenly within each country.",
+            },
+            "suppliers": {
+                "source": "Eurostat, nrg_ti_gasm",
+                "url": LNG_MONTHLY,
+                "date": max((c["month"] for c in (suppliers or {}).values()), default=date),
+                "key": "eurostat",
+                "kind": "calculated",
+                "note": "The LNG share above, split by producing country in the way each landing country's import statistics report it for the newest month.",
             },
         },
         "aliases": ALIASES,
@@ -295,7 +304,6 @@ def build(raw: Path, date: str, as_briefed: bool = False, suppliers: dict | None
                 "entries": entry_rows(day, z, readings),
                 "exits": exit_rows(day, z),
                 "trail": trail_of(day, z, readings),
-                "tanks": (tanks or {}).get(z),
             }
             for z in sorted(zones, key=NAMES.get)
         },

@@ -4,22 +4,27 @@ A public globe that traces Europe's energy back to where it was produced. The fu
 
 ## Rules for every session
 
-- Four steps (end of `BRIEF.md`). After each one, stop: show how to open it, say what couldn't be verified, wait for Kamil's go-ahead.
+- Four steps (end of `BRIEF.md`). On 26 December 2026 Kamil asked for steps 2 to 4 in one go. Still waiting for `ENTSOE_TOKEN`: power flows, generation and prices for all of Europe, and tracing electricity beyond Belgium.
 - Before writing code against a data source, make one small request and look at the answer. If it differs from the brief, trust the answer and say so.
 - No invented or placeholder numbers, not even temporarily. Missing data shows as "no data".
 - Every calculation lives in Python (`pipeline/`). The site only formats and draws what the JSON says.
 - The site reads only `site/public/data/` and never calls a data source.
 - Every published number carries unit, source, date and kind: measured, reported or calculated.
 - Movement means flow, width means volume, height means price. Nothing moves or glows for decoration.
-- One fixed colour per origin, defined only in `site/src/origins.ts`.
+- One fixed colour per origin and per energy form, defined only in `site/src/colours.ts`.
 - `data/raw/` holds downloads exactly as they arrived. Never edit them.
 - ENTSOG: one request at a time, at least five seconds apart, retry on 503. Don't trust `meta.total`.
-- ENTSOG lists some gas more than once. Kamil chose on 26 December 2026 to leave those repeats out (`pipeline/duplicates.py`), so Germany and the Netherlands differ from the brief's table on purpose. The tests check both versions.
+- ENTSOG lists some gas more than once. Kamil chose on 26 December 2026 to leave those repeats out (`pipeline/corrections.py`), so Germany and the Netherlands differ from the brief's table on purpose. The tests check both versions.
 - Keys live in `.env` and GitHub secrets, never in code.
 - Don't copy code from Electricity Maps or World Monitor (AGPL). God's Eye View is MIT: reuse is fine, its name and military look are not.
 
+- Show the source under every chart and panel (`sourceLine`) and on the credits page. GIE makes this a condition.
+- Scenes: every number in the text is a `{placeholder}` with a source. A test checks it.
+- A new job in `pipeline/run.py` names its sources and files, so that the publish switch and the "keep the last good data" rule cover it.
+
 ## Commands
 
+- Refresh the data: `python pipeline/run.py [jobs]`
 - Tests: `python -m pytest`
 - Site: `cd site && npm install && npm run dev`
 - Production build: `cd site && npm run build`

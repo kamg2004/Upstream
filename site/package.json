@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@deck.gl/core": "^10.0.0",
+    "@deck.gl/extensions": "^10.0.0",
     "@deck.gl/geo-layers": "^10.0.0",
     "@deck.gl/layers": "^10.0.0",
     "@deck.gl/maplibre": "^10.0.0",

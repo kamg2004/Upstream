@@ -1,40 +1,82 @@
 import { MapLibreOverlay } from "@deck.gl/maplibre";
+import type { Layer } from "@deck.gl/core";
 import { PathLayer, ScatterplotLayer, TextLayer } from "@deck.gl/layers";
 import { TripsLayer } from "@deck.gl/geo-layers";
-import { Map as GlobeMap, setWorkerUrl } from "maplibre-gl";
+import { Map as GlobeMap, Marker, setWorkerUrl } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import atlasUrl from "world-atlas/countries-50m.json?url";
 import type { Position } from "geojson";
-import type { TrailEnd, Zone } from "./data";
-import { GROUPS, rgb, type Group } from "./origins";
+import type { At, ZoneShapes } from "./data";
+import { priceColour, rgb } from "./colours";
 
 setWorkerUrl(workerUrl);
 
-/** ISO 3166 numeric codes, as world-atlas uses them, for the countries that can be opened. */
-const NUMERIC: Record<string, string> = { "056": "BE", "528": "NL", "276": "DE", "250": "FR", "826": "UK", "442": "LU" };
+/** ISO 3166 numeric codes, as world-atlas uses them. Kosovo has no code there, only a name. */
+const NUMERIC: Record<string, string> = {
+  "008": "AL", "040": "AT", "056": "BE", "070": "BA", "100": "BG", "112": "BY", "191": "HR", "196": "CY", "203": "CZ",
+  "208": "DK", "233": "EE", "246": "FI", "250": "FR", "268": "GE", "276": "DE", "300": "GR", "348": "HU", "352": "IS",
+  "372": "IE", "380": "IT", "428": "LV", "440": "LT", "442": "LU", "470": "MT", "498": "MD", "499": "ME", "528": "NL",
+  "578": "NO", "616": "PL", "620": "PT", "642": "RO", "643": "RU", "688": "RS", "703": "SK", "705": "SI", "724": "ES",
+  "752": "SE", "756": "CH", "792": "TR", "804": "UA", "807": "MK", "826": "UK",
+};
 
-const LAP = 6; // seconds for a pulse to run along a leg
+const LAP = 6; // seconds for a pulse to run along a line
 const TAIL = 0.35;
-const LIFT = 4000; // metres; keeps the dots above the lines that end in them
+const LIFT = 4000; // metres; keeps dots above the lines that end in them, and those above the pipelines
+export const RISE = 1900; // metres of height per €/MWh
 
-interface Strand { path: [number, number][]; times: number[]; color: [number, number, number]; width: number }
+export interface Line {
+  path: At[];
+  /** Colours side by side, each as wide as its volume. */
+  parts: { color: string; volume: number }[];
+  /** Drawn back, because it doesn't touch the chosen country. */
+  faint?: boolean;
+}
+export interface Dot {
+  at: At;
+  color: string;
+  radius: number;
+  label?: string;
+  anchor?: "start" | "middle" | "end";
+  below?: boolean;
+  /** Metres above the ground, for names on top of price blocks. */
+  height?: number;
+  hollow?: boolean;
+}
+export interface Donut { code: string; at: At; size: number; image: Element; name: string }
+export interface Picture {
+  /** The same key keeps the camera where it is. */
+  frame: string;
+  fit?: At[];
+  chosen?: string;
+  /** Codes that a click can choose. */
+  open: Set<string>;
+  lines?: Line[];
+  /** Pixels of width per GWh. */
+  scale?: number;
+  dots?: Dot[];
+  /** Layers that stand still underneath, such as pipelines and power plants. */
+  under?: Layer[];
+  prices?: { shapes: ZoneShapes; of: Record<string, number>; gaps: { zones: [string, string]; gap: number }[] };
+  donuts?: Donut[];
+}
 
-/** One strand per origin on every leg, side by side, each as wide as its volume. */
-function strands(zone: Zone, degreesPerPixel: number): Strand[] {
+interface Strand { path: [number, number, number][]; times: number[]; color: [number, number, number]; width: number; faint: boolean }
+
+/** One strand per part of every line, side by side. */
+function strands(lines: Line[], scale: number, degreesPerPixel: number): Strand[] {
   const out: Strand[] = [];
-  const perGwh = 14 / Math.max(zone.inflow.gwh, 1);
-  for (const leg of zone.trail.legs) {
-    const parts = Object.entries(leg.by) as [Group, number][];
-    const width = (gwh: number) => Math.max(gwh * perGwh, 0.75);
-    const total = parts.reduce((sum, [, gwh]) => sum + width(gwh), 0);
+  for (const line of lines) {
+    const width = (volume: number) => Math.max(volume * scale, 0.9);
+    const total = line.parts.reduce((sum, p) => sum + width(p.volume), 0);
     let edge = -total / 2;
-    for (const [group, gwh] of parts) {
-      const w = width(gwh);
-      const path = shift(curve(leg.path), (edge + w / 2) * degreesPerPixel);
-      out.push({ path, times: path.map((_, i) => i / (path.length - 1)), color: rgb(GROUPS[group].color), width: w });
+    for (const part of line.parts) {
+      const w = width(part.volume);
+      const path = shift(curve(line.path), (edge + w / 2) * degreesPerPixel).map(([x, y]): [number, number, number] => [x, y, LIFT / 2]);
+      out.push({ path, times: path.map((_, i) => i / (path.length - 1)), color: rgb(part.color), width: w, faint: line.faint ?? false });
       edge += w;
     }
   }
@@ -57,10 +99,10 @@ function unwrap(ring: Position[]): Position[] {
 }
 
 /** A smooth line through all points (Catmull-Rom). */
-function curve(points: [number, number][]): [number, number][] {
+function curve(points: At[]): At[] {
   if (points.length < 2) return points;
   const p = [points[0], ...points, points[points.length - 1]];
-  const out: [number, number][] = [];
+  const out: At[] = [];
   for (let i = 1; i < p.length - 2; i++)
     for (let s = 0; s < 16; s++) {
       const t = s / 16;
@@ -73,7 +115,7 @@ function curve(points: [number, number][]): [number, number][] {
 }
 
 /** Moves a line sideways by `by` degrees of latitude. */
-function shift(path: [number, number][], by: number): [number, number][] {
+function shift(path: At[], by: number): At[] {
   return path.map(([lon, lat], i) => {
     const a = path[Math.max(i - 1, 0)];
     const b = path[Math.min(i + 1, path.length - 1)];
@@ -85,26 +127,21 @@ function shift(path: [number, number][], by: number): [number, number][] {
   });
 }
 
-/** Ends to name: where several of a kind sit close together, only the largest. */
-function named(ends: TrailEnd[]): TrailEnd[] {
-  const out: TrailEnd[] = [];
-  for (const e of [...ends].sort((a, b) => b.gwh - a.gwh))
-    if (!out.some((o) => o.label === e.label && Math.hypot((o.at[0] - e.at[0]) * 0.6, o.at[1] - e.at[1]) < 2.2)) out.push(e);
-  return out;
-}
+const EMPTY: Picture = { frame: "", open: new Set() };
 
 export class Globe {
   private map: GlobeMap;
   private overlay = new MapLibreOverlay({ interleaved: true, layers: [] });
-  private zone: Zone | null = null;
-  private lines: Strand[] = [];
-  private names: TrailEnd[] = [];
+  private picture = EMPTY;
+  private strands: Strand[] = [];
+  private markers: Marker[] = [];
   private framed: boolean;
+  private lastFrame = "";
   private frame = 0;
   private still = matchMedia("(prefers-reduced-motion: reduce)");
   readonly ready: Promise<void>;
 
-  constructor(container: HTMLElement, camera: number[] | null, onPick: (code: string) => void, onMove: (camera: number[]) => void) {
+  constructor(container: HTMLElement, camera: number[] | null, private onPick: (code: string) => void, onMove: (camera: number[]) => void) {
     const [lon, lat, zoom, bearing, pitch] = camera ?? [6, 52, innerWidth < 760 ? 2.6 : 3.7, 0, 0];
     this.framed = camera !== null; // a shared view keeps its own camera
     this.map = new GlobeMap({
@@ -115,7 +152,7 @@ export class Globe {
       bearing,
       pitch,
       minZoom: 1,
-      maxZoom: 8,
+      maxZoom: 9,
       attributionControl: false,
       style: {
         version: 8,
@@ -124,18 +161,18 @@ export class Globe {
         layers: [{ id: "sea", type: "background", paint: { "background-color": "#14171a" } }],
       },
     });
-    this.ready = this.start(onPick, onMove);
+    this.ready = this.start(onMove);
     this.still.addEventListener("change", () => this.animate());
   }
 
-  private async start(onPick: (code: string) => void, onMove: (camera: number[]) => void): Promise<void> {
+  private async start(onMove: (camera: number[]) => void): Promise<void> {
     const [atlas] = await Promise.all([
       fetch(atlasUrl).then((r) => r.json() as Promise<Topology<{ countries: GeometryCollection }>>),
       this.map.once("load"),
     ]);
     const shapes = feature(atlas, atlas.objects.countries);
     for (const f of shapes.features) {
-      f.properties = { code: NUMERIC[String(f.id)] ?? "" };
+      f.properties = { code: NUMERIC[String(f.id)] ?? ((f.properties as { name?: string })?.name === "Kosovo" ? "XK" : "") };
       if (f.geometry.type === "Polygon") f.geometry.coordinates = f.geometry.coordinates.map(unwrap);
       if (f.geometry.type === "MultiPolygon") f.geometry.coordinates = f.geometry.coordinates.map((p) => p.map(unwrap));
     }
@@ -145,16 +182,21 @@ export class Globe {
     this.map.addLayer({ id: "borders", type: "line", source: "countries", paint: { "line-color": "#14171a", "line-width": 1 } });
     this.map.addControl(this.overlay);
 
-    this.map.on("click", "land", (e) => {
-      const code = e.features?.[0]?.properties.code;
-      if (code) onPick(code);
+    const under = (point: { x: number; y: number }) => {
+      const layers = ["zones", "land"].filter((l) => this.map.getLayer(l) && this.map.getLayoutProperty(l, "visibility") !== "none");
+      for (const f of this.map.queryRenderedFeatures([point.x, point.y], { layers })) {
+        const code = String(f.properties.zone ?? f.properties.code ?? "");
+        if (this.picture.open.has(code)) return code;
+      }
+      return null;
+    };
+    this.map.on("click", (e) => {
+      const code = under(e.point);
+      if (code) this.onPick(code);
     });
-    this.map.on("mousemove", "land", (e) => {
-      this.map.getCanvas().style.cursor = e.features?.[0]?.properties.code ? "pointer" : "";
-    });
-    this.map.on("mouseleave", "land", () => (this.map.getCanvas().style.cursor = ""));
+    this.map.on("mousemove", (e) => (this.map.getCanvas().style.cursor = under(e.point) ? "pointer" : ""));
     this.map.on("zoomend", () => {
-      this.layTrail();
+      this.layLines();
       this.animate();
     });
     this.map.on("moveend", () => {
@@ -163,40 +205,94 @@ export class Globe {
     });
   }
 
-  async show(country: string, zone: Zone | null): Promise<void> {
+  async show(picture: Picture, camera?: number[]): Promise<void> {
     await this.ready;
-    this.map.setFilter("chosen", ["==", ["get", "code"], country]);
-    this.zone = zone;
-    this.names = named(zone?.trail.ends ?? []);
-    this.layTrail();
+    this.picture = picture;
+    this.map.setFilter("chosen", ["==", ["get", "code"], picture.chosen ?? "-"]);
+    this.showPrices();
+    this.showDonuts();
+    this.layLines();
     this.animate();
-    if (zone && !this.framed) this.turnTo(zone);
+    if (camera) this.fly(camera);
+    else if (picture.frame !== this.lastFrame && !this.framed) this.turnTo(picture);
     this.framed = false;
+    this.lastFrame = camera ? "" : picture.frame;
+  }
+
+  private fly([lng, lat, zoom, bearing, pitch]: number[]): void {
+    const small = this.map.getContainer().clientWidth < 760;
+    this.map.flyTo({ center: [lng, lat], zoom: small ? zoom - 0.7 : zoom, bearing, pitch, duration: this.still.matches ? 0 : 2600 });
+  }
+
+  /** Price zones as blocks. They rise in the style's own 3D layer, so that they hide what is behind them. */
+  private showPrices(): void {
+    const p = this.picture.prices;
+    const there = this.map.getLayer("zones");
+    if (!p) {
+      if (there) this.map.setLayoutProperty("zones", "visibility", "none");
+      return;
+    }
+    if (!there) {
+      this.map.addSource("zones", { type: "geojson", data: p.shapes.shapes, promoteId: "zone" });
+      this.map.addLayer({
+        id: "zones",
+        type: "fill-extrusion",
+        source: "zones",
+        paint: {
+          "fill-extrusion-color": ["to-color", ["coalesce", ["feature-state", "color"], "#2f3336"]],
+          "fill-extrusion-height": ["coalesce", ["feature-state", "height"], 0],
+          "fill-extrusion-opacity": 0.92,
+          "fill-extrusion-vertical-gradient": true,
+        },
+      });
+    }
+    this.map.setLayoutProperty("zones", "visibility", "visible");
+    for (const f of p.shapes.shapes.features) {
+      const zone = String(f.properties?.zone);
+      const price = p.of[zone];
+      this.map.setFeatureState({ source: "zones", id: zone }, price === undefined ? { color: "#2f3336", height: 0 } : { color: priceColour(price), height: Math.max(price, 0) * RISE });
+    }
+  }
+
+  private showDonuts(): void {
+    for (const m of this.markers) m.remove();
+    this.markers = (this.picture.donuts ?? []).map((d) => {
+      const node = document.createElement("div");
+      node.className = "donut";
+      node.title = d.name;
+      node.append(d.image);
+      node.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this.onPick(d.code);
+      });
+      return new Marker({ element: node, opacityWhenCovered: "0" }).setLngLat(d.at).addTo(this.map);
+    });
   }
 
   /** Strands sit side by side on screen, so their spacing depends on the zoom. */
-  private layTrail(): void {
+  private layLines(): void {
     const degreesPerPixel = (360 * Math.cos((this.map.getCenter().lat * Math.PI) / 180)) / (512 * 2 ** this.map.getZoom());
-    this.lines = this.zone ? strands(this.zone, degreesPerPixel) : [];
+    this.strands = strands(this.picture.lines ?? [], this.picture.scale ?? 1, degreesPerPixel);
   }
 
-  /** Turn the globe so that the whole trail is in view. */
-  private turnTo(zone: Zone): void {
-    const points = zone.trail.legs.flatMap((l) => l.path);
-    if (!points.length) return;
-    const lon = points.map((p) => p[0]);
-    const lat = points.map((p) => p[1]);
+  /** Turn the globe so that everything that matters is in view. */
+  private turnTo({ fit, prices }: Picture): void {
+    if (!fit?.length) return;
+    const lon = fit.map((p) => p[0]);
+    const lat = fit.map((p) => p[1]);
     const small = this.map.getContainer().clientWidth < 760;
     this.map.fitBounds([[Math.min(...lon), Math.min(...lat)], [Math.max(...lon), Math.max(...lat)]], {
-      padding: small ? { top: 170, bottom: 30, left: 40, right: 40 } : { top: 80, bottom: 60, left: 190, right: 60 },
+      padding: small ? { top: 30, bottom: 30, left: 40, right: 40 } : { top: 150, bottom: 60, left: 60, right: 60 },
       maxZoom: 5.5,
+      pitch: prices ? 50 : 0,
+      bearing: 0,
       duration: this.still.matches ? 0 : 900,
     });
   }
 
   private animate(): void {
     cancelAnimationFrame(this.frame);
-    const moving = this.lines.length > 0 && !this.still.matches;
+    const moving = this.strands.length > 0 && !this.still.matches;
     const step = (ms: number) => {
       this.draw(moving ? ((ms / 1000 / LAP) % 1) * (1 + TAIL) : null);
       if (moving) this.frame = requestAnimationFrame(step);
@@ -204,69 +300,93 @@ export class Globe {
     step(performance.now());
   }
 
-  /** `time` runs from 0 to 1 + TAIL along every leg; null draws the trail standing still. */
+  /** Borders glow by how far the prices on either side lie apart. */
+  private glow(): Layer[] {
+    const p = this.picture.prices;
+    if (!p) return [];
+    const gaps = new Map(p.gaps.map((g) => [g.zones.join(), g.gap]));
+    const data = p.shapes.borders.flatMap((b) => {
+      const gap = gaps.get(b.zones.join());
+      if (gap === undefined) return [];
+      const height = Math.max(p.of[b.zones[0]] ?? 0, p.of[b.zones[1]] ?? 0, 0) * RISE + 12000;
+      return b.lines.map((line) => ({ path: line.map(([x, y]) => [x, y, height] as [number, number, number]), gap }));
+    });
+    const strength = (gap: number) => Math.min(gap / 100, 1);
+    // A wide faint line under a narrow bright one reads as light.
+    return [[9, 70], [2.5, 255]].map(([width, alpha], i) => new PathLayer<(typeof data)[number]>({
+      id: `glow-${i}`,
+      data,
+      getPath: (d) => d.path,
+      getColor: (d) => [255, 246, 220, alpha * strength(d.gap)],
+      getWidth: (d) => width * (0.4 + 0.6 * strength(d.gap)),
+      widthUnits: "pixels",
+      jointRounded: true,
+      capRounded: true,
+      updateTriggers: { getPath: data, getColor: data, getWidth: data },
+    }));
+  }
+
+  /** `time` runs from 0 to 1 + TAIL along every line; null draws the lines standing still. */
   private draw(time: number | null): void {
-    const ends = this.zone?.trail.ends ?? [];
-    const perGwh = 1 / Math.max(this.zone?.inflow.gwh ?? 1, 1);
+    const dots = this.picture.dots ?? [];
+    const named = dots.filter((d) => d.label);
+    const ink: [number, number, number] = [17, 19, 21];
     this.overlay.setProps({
       layers: [
+        ...(this.picture.under ?? []),
+        ...this.glow(),
         new PathLayer<Strand>({
-          id: "trail",
-          data: this.lines,
+          id: "lines",
+          data: this.strands,
           getPath: (d) => d.path,
-          getColor: (d) => [...d.color, time === null ? 235 : 130],
+          getColor: (d) => [...d.color, d.faint ? 60 : time === null ? 235 : 130],
           getWidth: (d) => d.width,
           widthUnits: "pixels",
           jointRounded: true,
           updateTriggers: { getColor: time === null },
         }),
-        ...(time === null
-          ? []
-          : [
-              new TripsLayer<Strand>({
-                id: "pulse",
-                data: this.lines,
-                getPath: (d) => d.path,
-                getTimestamps: (d) => d.times,
-                getColor: (d) => d.color,
-                getWidth: (d) => d.width,
-                widthUnits: "pixels",
-                currentTime: time,
-                trailLength: TAIL,
-                fadeTrail: true,
-              }),
-            ]),
-        new ScatterplotLayer<TrailEnd>({
-          id: "ends",
-          data: ends,
+        time !== null && new TripsLayer<Strand>({
+          id: "pulse",
+          data: this.strands,
+          getPath: (d) => d.path,
+          getTimestamps: (d) => d.times,
+          getColor: (d) => (d.faint ? (d.color.map((c) => c * 0.45) as [number, number, number]) : d.color),
+          getWidth: (d) => d.width,
+          widthUnits: "pixels",
+          currentTime: time,
+          trailLength: TAIL,
+          fadeTrail: true,
+        }),
+        new ScatterplotLayer<Dot>({
+          id: "dots",
+          data: dots.filter((d) => d.radius > 0),
           getPosition: (d) => [...d.at, LIFT],
-          getFillColor: (d) => rgb(GROUPS[d.group].color),
-          getRadius: (d) => 4 + 14 * Math.sqrt(d.gwh * perGwh),
+          getFillColor: (d) => [...rgb(d.color), d.hollow ? 40 : 255],
+          getRadius: (d) => d.radius,
           radiusUnits: "pixels",
           stroked: true,
-          getLineColor: [17, 19, 21],
-          getLineWidth: 2,
+          getLineColor: (d) => (d.hollow ? rgb(d.color) : ink),
+          getLineWidth: (d) => (d.hollow ? 1.5 : 2),
           lineWidthUnits: "pixels",
         }),
-        new TextLayer<TrailEnd>({
-          id: "end-names",
-          data: this.names,
-          getPosition: (d) => [...d.at, LIFT],
-          getText: (d) => d.label,
+        new TextLayer<Dot>({
+          id: "names",
+          data: named,
+          getPosition: (d) => [...d.at, d.height ?? LIFT],
+          getText: (d) => d.label!,
           getSize: 13,
           getColor: [232, 232, 230],
-          // Storage and fields share a country's centre, so one name goes above and one below.
-          getTextAnchor: (d) => (d.group === "storage" ? "end" : d.group === "fields" ? "start" : "middle"),
+          getTextAnchor: (d) => d.anchor ?? "middle",
           getPixelOffset: (d) => {
-            const clear = 9 + 14 * Math.sqrt(d.gwh * perGwh);
-            return d.group === "storage" ? [6, -clear - 4] : d.group === "fields" ? [-6, clear + 6] : [0, -clear - 4];
+            const x = d.anchor === "end" ? 6 : d.anchor === "start" ? -6 : 0;
+            return d.below ? [x, d.radius + 11] : [x, -d.radius - 9];
           },
           fontFamily: "IBM Plex Sans",
           fontWeight: 500,
           characterSet: "auto",
           fontSettings: { sdf: true, fontSize: 64, buffer: 12, radius: 16 },
           outlineWidth: 3,
-          outlineColor: [17, 19, 21],
+          outlineColor: ink,
         }),
       ],
     });

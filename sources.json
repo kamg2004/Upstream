@@ -2,9 +2,57 @@
   "entsog": {
     "name": "ENTSOG Transparency Platform",
     "link": "https://transparency.entsog.eu",
-    "licence": "Published with permission, according to BRIEF.md",
+    "licence": "Published with permission",
     "credit": "Gas flows: ENTSOG Transparency Platform",
-    "how_often": "Frozen days for step 1; twice a day from step 2",
+    "how_often": "Twice a day",
+    "publish": true
+  },
+  "gie": {
+    "name": "Gas Infrastructure Europe, AGSI and ALSI",
+    "link": "https://agsi.gie.eu",
+    "licence": "Published with permission, on condition that the source is shown",
+    "credit": "Gas storage and LNG tanks: GIE (Gas Infrastructure Europe), AGSI and ALSI",
+    "how_often": "Twice a day",
+    "publish": true
+  },
+  "eurostat": {
+    "name": "Eurostat",
+    "link": "https://ec.europa.eu/eurostat",
+    "licence": "CC BY 4.0",
+    "credit": "LNG imports, energy balances and power generation: Eurostat (nrg_ti_gasm, nrg_ti_gas, nrg_bal_c, nrg_cb_pem)",
+    "how_often": "Twice a day, though the figures are monthly and yearly",
+    "publish": true
+  },
+  "smard": {
+    "name": "SMARD, Bundesnetzagentur",
+    "link": "https://www.smard.de/en",
+    "licence": "CC BY 4.0",
+    "credit": "Day-ahead power prices: Bundesnetzagentur | SMARD.de",
+    "how_often": "Every hour",
+    "publish": true
+  },
+  "elia": {
+    "name": "Elia Open Data",
+    "link": "https://opendata.elia.be",
+    "licence": "Elia Open Data Licence",
+    "credit": "Belgian generation and cross-border power: Elia",
+    "how_often": "Every hour",
+    "publish": true
+  },
+  "portwatch": {
+    "name": "IMF PortWatch",
+    "link": "https://portwatch.imf.org",
+    "licence": "Published with permission",
+    "credit": "Ship counts: IMF PortWatch",
+    "how_often": "Twice a day, about six days behind",
+    "publish": true
+  },
+  "gem": {
+    "name": "Global Energy Monitor",
+    "link": "https://globalenergymonitor.org",
+    "licence": "CC BY 4.0",
+    "credit": "Power plants: Global Energy Monitor, Global Integrated Power Tracker, September 2026 release. Pipelines and LNG terminals: Global Energy Monitor, Global Gas Infrastructure Tracker, October 2026 release.",
+    "how_often": "By hand, with every new release",
     "publish": true
   },
   "world-atlas": {
@@ -12,6 +60,22 @@
     "link": "https://github.com/topojson/world-atlas",
     "licence": "ISC",
     "credit": "Country shapes: world-atlas, from Natural Earth",
+    "how_often": "Fixed",
+    "publish": true
+  },
+  "price-zones": {
+    "name": "entsoe-py",
+    "link": "https://github.com/EnergieID/entsoe-py",
+    "licence": "MIT",
+    "credit": "Shapes of the price zones: entsoe-py",
+    "how_often": "Fixed",
+    "publish": true
+  },
+  "places": {
+    "name": "GeoNames and Wikipedia",
+    "link": "https://www.geonames.org",
+    "licence": "CC BY 4.0 and CC BY-SA 4.0",
+    "credit": "Positions of border points and cities: GeoNames and Wikipedia, listed one by one in pipeline/places.json",
     "how_often": "Fixed",
     "publish": true
   }

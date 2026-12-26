@@ -6,6 +6,7 @@ dependencies = ["numpy>=2"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+shapes = ["shapely>=2"]
 
 [tool.pytest.ini_options]
 testpaths = ["pipeline/tests"]

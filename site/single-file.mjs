@@ -11,8 +11,12 @@ const { output } = await build({
 const files = Object.fromEntries(output.map((f) => [f.fileName, f.type === "chunk" ? f.code : f.source]));
 const text = (end) => Object.entries(files).filter(([n]) => n.endsWith(end)).map(([, s]) => String(s));
 
-const data = { "data/index.json": await readFile("public/data/index.json", "utf8") };
-for (const name of await readdir("public/data/origins")) data[`data/origins/${name}`] = await readFile(`public/data/origins/${name}`, "utf8");
+const data = {};
+for (const file of await readdir("public/data", { recursive: true, withFileTypes: true }))
+  if (file.isFile()) {
+    const path = `${file.parentPath}/${file.name}`;
+    data[path.replace(/^public\//, "")] = await readFile(path, "utf8");
+  }
 
 // Pages opened from disk can't fetch files, so the data is answered from memory.
 const answer = `const files=${JSON.stringify(data)};const ask=window.fetch;window.fetch=(u,o)=>{const n=String(u).replace(/^\\.\\//,"");return n in files?Promise.resolve(new Response(files[n])):ask(u,o)};`;

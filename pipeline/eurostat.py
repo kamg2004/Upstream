@@ -53,8 +53,13 @@ def cells(cube: dict) -> Iterator[tuple[dict[str, str], float]]:
         yield dict(zip(names, reversed(found))), value
 
 
-def fetch_lng_suppliers() -> dict[str, dict]:
-    return lng_suppliers(get_json(LNG_MONTHLY), get_json(LNG_YEARLY))
+def fetch_lng() -> dict:
+    """{"countries": who supplies each country now, "history": Belgium and Italy per month}"""
+    monthly = get_json(LNG_MONTHLY)
+    return {
+        "countries": lng_suppliers(monthly, get_json(LNG_YEARLY)),
+        "history": {geo: lng_history(monthly, geo) for geo in ("BE", "IT")},
+    }
 
 
 def lng_suppliers(monthly: dict, yearly: dict) -> dict[str, dict]:
@@ -95,6 +100,23 @@ def lng_suppliers(monthly: dict, yearly: dict) -> dict[str, dict]:
     return out
 
 
+def lng_history(monthly: dict, geo: str) -> dict:
+    """The share of every producing country in a country's LNG, month by month."""
+    names = monthly["dimension"]["partner"]["category"]["label"]
+    amounts: dict[str, dict[str, float]] = defaultdict(dict)
+    for c, v in cells(monthly):
+        if v and c["geo"] == geo and c["partner"] != "TOTAL":
+            amounts[c["time"]][c["partner"]] = v
+    months = sorted(amounts)
+    split = {m: shares(amounts[m]) for m in months}
+    partners = {p for m in months for p in amounts[m]}
+    return {
+        "months": months,
+        "million_m3": [sum(amounts[m].values()) for m in months],
+        "shares": {names[p]: [split[m].get(p, 0.0) for m in months] for p in sorted(partners)},
+    }
+
+
 def shares(amounts: dict[str, float]) -> dict[str, float]:
     total = sum(amounts.values())
     return {k: v / total for k, v in amounts.items()} if total else {}
@@ -130,8 +152,13 @@ def balance(cube: dict) -> dict:
             None if total is None else total - sum(rows[f][i] for f in [*FORMS, "imports"])
             for i, total in enumerate(rows["total"])
         ]
+        rows["latest"] = max(i for i, total in enumerate(rows["total"]) if total)  # some report later than others
         countries[geo] = rows
-    return {"years": [int(y) for y in years], "countries": countries}
+        # Shares are of the total, so a country that sells more power than it buys ends above 100%.
+        rows["shares"] = {
+            f: [None if not t else v / t for v, t in zip(rows[f], rows["total"])] for f in [*FORMS, "other", "imports"]
+        }
+    return {"years": [int(y) for y in years], "forms": [*FORMS, "other", "imports"], "countries": countries}
 
 
 def fetch_power(since: str) -> dict[str, dict]:
@@ -152,5 +179,6 @@ def power(cube: dict) -> dict[str, dict]:
         fuels = months[max(filled)]
         forms = {form: max(fuels.get(code) or 0.0, 0.0) for code, form in POWER_FORMS.items()}
         forms["other"] = max(fuels["TOTAL"] - sum(forms.values()), 0.0)
-        out[geo] = {"month": max(filled), "total": fuels["TOTAL"], "forms": forms}
+        total = sum(forms.values())
+        out[geo] = {"month": max(filled), "total": total, "forms": forms, "shares": shares(forms)}
     return out

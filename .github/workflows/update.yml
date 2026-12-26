@@ -1,0 +1,86 @@
+name: Update the data
+
+# Prices and power every hour, everything twice a day. GitHub's clock is UTC.
+on:
+  schedule:
+    - cron: "17 * * * *"
+    - cron: "43 5,16 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["site/**", "pipeline/**", "sources.json", ".github/workflows/update.yml"]
+
+concurrency: update
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      pages: ${{ steps.pages.outputs.on }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: pyproject.toml }
+      - run: pip install -q "numpy>=2"
+
+      # The newest data lives on its own branch, so that main keeps a readable history.
+      - name: Take over the last good data
+        run: |
+          if git fetch -q --depth 1 origin data; then
+            git archive FETCH_HEAD | tar -x -C site/public/data
+            git checkout -- site/public/data/price-zones.json site/public/data/pipelines.json
+          fi
+
+      - name: Fetch
+        continue-on-error: true # the status of a failed source still has to reach the site
+        env:
+          GIE_API_KEY: ${{ secrets.GIE_API_KEY }}
+          ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
+          JOBS: ${{ github.event.schedule == '17 * * * *' && 'prices power' || '' }}
+        run: python pipeline/run.py $JOBS
+
+      - name: Keep the data
+        run: |
+          cd site/public/data
+          git init -q -b data
+          git add -A
+          git -c user.name="Upstream" -c user.email="actions@users.noreply.github.com" commit -qm "Data of $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
+          rm -rf .git
+
+      - name: Keep the raw answers
+        if: github.event.schedule != '17 * * * *'
+        uses: actions/upload-artifact@v4
+        with: { name: raw, path: data/raw/live, if-no-files-found: ignore, retention-days: 14 }
+
+      # Publishing starts by itself once GitHub Pages is switched on in the settings.
+      - name: See whether GitHub Pages is on
+        id: pages
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh api "repos/${{ github.repository }}/pages" --silent 2>/dev/null && echo "on=yes" >> "$GITHUB_OUTPUT" || echo "GitHub Pages is off, so nothing is published."
+
+      - uses: actions/setup-node@v6
+        if: steps.pages.outputs.on
+        with: { node-version: "24", cache: npm, cache-dependency-path: site/package-lock.json }
+      - name: Build the site
+        if: steps.pages.outputs.on
+        working-directory: site
+        run: npm ci && npm run build
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.pages.outputs.on
+        with: { path: site/dist }
+
+  publish:
+    needs: update
+    if: needs.update.outputs.pages
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
