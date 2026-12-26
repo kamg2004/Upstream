@@ -1,6 +1,6 @@
 # Upstream
 
-A globe that shows where Europe's energy was really produced. Pick a country and its gas is traced back through every country it passed. The same globe shows flows, power prices, the energy mix, and the power plants that opened and closed since 1950. `BRIEF.md` is the full plan.
+A globe that shows where Europe's energy was really produced. Pick a country and its gas is traced back through every country it passed. The same globe shows flows, power prices, the energy mix, and the power plants that opened and closed since 1950. Trade in oil, LNG and coal, the energy mix and the power plants cover the whole world. `BRIEF.md` is the full plan.
 
 ## Open it
 
@@ -33,6 +33,8 @@ To take a source offline, set `"publish": false` in `sources.json` and run the p
 |---|---|
 | `solver.py` | The mixing equations, for any network |
 | `entsog.py`, `gie.py`, `eurostat.py`, `smard.py`, `elia.py`, `portwatch.py`, `gem.py` | One source each |
+| `baci.py`, `world.py` | Trade, energy mix and power of every country |
+| `countries.py`, `countries.json` | Codes, names and positions of all countries |
 | `corrections.py` | Leaves out gas that ENTSOG lists twice, with the evidence for each case |
 | `trace.py` | The tracing rules of the brief |
 | `publish.py`, `prices.py`, `power.py`, `scenes.py` | Turn the sources into what the site shows |

@@ -1,4 +1,8 @@
-# Files from Global Energy Monitor
+# Files that are downloaded by hand
+
+`baci_energy.csv.gz` holds the oil, LNG and coal rows of CEPII's BACI, HS17, release 202601, for 2017 to 2024. Values are untouched; only the country codes are spelled out. Made with `python pipeline/baci.py BACI_HS17_V202601.zip`. Licence: Etalab Open Licence 2.0. The rest comes from Global Energy Monitor.
+
+## Global Energy Monitor
 
 Taken from `gem-data.zip`, downloaded on 26 December 2026. These are the parts Upstream needs. The values are GEM's own; only unused columns and map detail were cut.
 

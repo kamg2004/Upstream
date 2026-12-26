@@ -8,20 +8,11 @@ import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import atlasUrl from "world-atlas/countries-50m.json?url";
 import type { Position } from "geojson";
-import type { At, ZoneShapes } from "./data";
+import { loadWorld, type At, type ZoneShapes } from "./data";
 import { FLOWS, priceColour, rgb } from "./colours";
 import { along, ease, onStill, sparks, still, stream, StreamLayer, type Strand } from "./motion";
 
 setWorkerUrl(workerUrl);
-
-/** ISO 3166 numeric codes, as world-atlas uses them. Kosovo has no code there, only a name. */
-const NUMERIC: Record<string, string> = {
-  "008": "AL", "040": "AT", "056": "BE", "070": "BA", "100": "BG", "112": "BY", "191": "HR", "196": "CY", "203": "CZ",
-  "208": "DK", "233": "EE", "246": "FI", "250": "FR", "268": "GE", "276": "DE", "300": "GR", "348": "HU", "352": "IS",
-  "372": "IE", "380": "IT", "428": "LV", "440": "LT", "442": "LU", "470": "MT", "498": "MD", "499": "ME", "528": "NL",
-  "578": "NO", "616": "PL", "620": "PT", "642": "RO", "643": "RU", "688": "RS", "703": "SK", "705": "SI", "724": "ES",
-  "752": "SE", "756": "CH", "792": "TR", "804": "UA", "807": "MK", "826": "UK",
-};
 
 const TRACE = 1.8; // seconds for a trail to run back to its furthest origin
 const GLIDE = 0.6; // seconds for widths, heights and plants to reach their new size
@@ -34,6 +25,8 @@ export interface Line {
   path: At[];
   /** Colours side by side, each as wide as its volume. */
   parts: { color: string; volume: number }[];
+  /** The path already follows the globe, so it isn't smoothed any further. */
+  exact?: boolean;
   /** Drawn back, because it doesn't touch the chosen country. */
   faint?: boolean;
   /** Degrees along the trail from the chosen country to the end of this line. */
@@ -60,6 +53,8 @@ export interface Picture {
   /** The same key keeps the camera where it is. */
   frame: string;
   fit?: At[];
+  /** Step back until the whole globe is in view, instead of turning to `fit`. A point turns it that way. */
+  whole?: true | At;
   chosen?: string;
   /** Codes that a click can choose. */
   open: Set<string>;
@@ -99,7 +94,7 @@ function strands({ lines = [], scale = 1, light = 1 }: Picture, degreesPerPixel:
     let edge = -wide.reduce((sum, w) => sum + w, 0) / 2;
     line.parts.forEach((part, i) => {
       const w = wide[i];
-      const path = shift(curve(line.path), (edge + w / 2) * degreesPerPixel).map(([x, y]): [number, number, number] => [x, y, LIFT / 2]);
+      const path = shift(line.exact ? line.path : curve(line.path), (edge + w / 2) * degreesPerPixel).map(([x, y]): [number, number, number] => [x, y, LIFT / 2]);
       const length = along(path);
       out.push({
         path, along: length, color: rgb(part.color), width: w, faint: line.faint ?? false,
@@ -208,13 +203,15 @@ export class Globe {
   }
 
   private async start(onMove: (camera: number[]) => void): Promise<void> {
-    const [atlas] = await Promise.all([
+    const [atlas, world] = await Promise.all([
       fetch(atlasUrl).then((r) => r.json() as Promise<Topology<{ countries: GeometryCollection }>>),
+      loadWorld(),
       this.map.once("load"),
     ]);
+    const codes = new Map(Object.entries(world.countries).map(([code, c]) => [c.number, code]));
     const shapes = feature(atlas, atlas.objects.countries);
     for (const f of shapes.features) {
-      f.properties = { code: NUMERIC[String(f.id)] ?? ((f.properties as { name?: string })?.name === "Kosovo" ? "XK" : "") };
+      f.properties = { code: codes.get(String(f.id)) ?? ((f.properties as { name?: string })?.name === "Kosovo" ? "XK" : "") };
       if (f.geometry.type === "Polygon") f.geometry.coordinates = f.geometry.coordinates.map(unwrap);
       if (f.geometry.type === "MultiPolygon") f.geometry.coordinates = f.geometry.coordinates.map((p) => p.map(unwrap));
     }
@@ -363,7 +360,14 @@ export class Globe {
   }
 
   /** Turn the globe so that everything that matters is in view. */
-  private turnTo({ fit, prices }: Picture): void {
+  private turnTo({ fit, whole, prices }: Picture): void {
+    if (whole) {
+      // Without a point it stays above the same meridian, so the reader keeps their bearings.
+      const center: At = whole === true ? [this.map.getCenter().lng, 18] : [whole[0], whole[1] * 0.7];
+      this.go({ center, zoom: innerWidth < 760 ? 1 : 1.7, bearing: 0, pitch: 0 }, this.opening ? 3200 : 1800);
+      this.opening = false;
+      return;
+    }
     if (!fit?.length) return;
     const lon = fit.map((p) => p[0]);
     const lat = fit.map((p) => p[1]);

@@ -12,9 +12,9 @@ const PACE = 1.6; // degrees per second
 const TAIL = 0.42; // seconds; how long a light trails behind its head
 const LANE = 3.2; // pixels; wide lines carry their lights side by side
 
-/** GWh per light: a round number that gives the chosen country a few hundred lights a day. */
+/** GWh (or million tonnes) per light: a round number that gives the chosen country a few hundred lights a day. */
 export function perLight(gwh: number): number {
-  const raw = Math.max(gwh, 1) / 250;
+  const raw = Math.max(gwh, 1e-3) / 250;
   const size = 10 ** Math.floor(Math.log10(raw));
   return [5, 2, 1].map((m) => m * size).find((m) => m <= raw * 1.0001) ?? size;
 }

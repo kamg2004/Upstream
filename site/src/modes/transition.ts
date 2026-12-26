@@ -1,19 +1,18 @@
 import { ScatterplotLayer } from "@deck.gl/layers";
-import { FORMS, rgb } from "../colours";
-import { load, type Capacity, type Plants } from "../data";
+import { FORMS, rgb, type Form } from "../colours";
+import { load, loadWorld, type Capacity, type Plants } from "../data";
 import { play, playButton, stopPlaying } from "../player";
 import { ageNotes, bars, chart, el, longDate, num, slider, sourced, sourceLine, table } from "../ui";
-import { byName, toCountry, type Mode } from "./mode";
+import { lookAt, toCountry, withRegions, type Mode } from "./mode";
 
 const FIRST = 1950;
 const RINGED = 20; // MW; ringing every small solar park would hide the map
 export const transition: Mode = async ({ view, status, sources, change }) => {
-  const [plants, capacity] = await Promise.all([load<Plants>("plants.json"), load<Capacity>("capacity.json")]);
+  const [plants, capacity, world] = await Promise.all([load<Plants>("plants.json"), load<Capacity>("capacity.json"), loadWorld()]);
   const last = capacity?.years.at(-1) ?? new Date().getFullYear();
   const year = Math.min(Math.max(view.year ?? last, FIRST), last);
   const country = toCountry(view.country);
-  const known = Object.keys(capacity?.places ?? {}).filter((c) => c !== "all" && capacity!.names[c]);
-  const places: [string, string][] = [["all", "All of Europe"], ...known.map((c): [string, string] => [c, capacity!.names[c]]).sort(byName)];
+  const places = withRegions(world, Object.keys(capacity?.places ?? {}));
   const place = capacity?.places[country] ? country : "all";
 
   const open: number[] = [];
@@ -31,7 +30,8 @@ export const transition: Mode = async ({ view, status, sources, change }) => {
     id, data, opacity,
     radiusScale: size,
     getPosition: (i) => [plants!.lon[i], plants!.lat[i], 1500],
-    getRadius: (i) => 1 + 0.2 * Math.sqrt(plants!.mw[i]) + (fill ? 0 : 2),
+    getRadius: (i) => (place === "world" ? 0.5 + 0.09 * Math.sqrt(plants!.mw[i]) : 1 + 0.2 * Math.sqrt(plants!.mw[i])) + (fill ? 0 : 2),
+    updateTriggers: { getRadius: place === "world" },
     radiusUnits: "pixels",
     filled: fill,
     stroked: !fill,
@@ -42,10 +42,17 @@ export const transition: Mode = async ({ view, status, sources, change }) => {
   });
   const steady = plants && layer("plants", open, true);
   const ringed = plants ? changed.filter((i) => plants.mw[i] >= RINGED) : [];
+  const wide = place in world.regions;
+  const inside = (i: number) => {
+    const code = plants!.countries[plants!.country[i]];
+    return place === "world" || code === place || world.countries[code]?.region === place;
+  };
+  const look = lookAt(world, place);
   const picture = {
-    frame: "transition",
-    fit: [[-9, 37], [27, 64]] as [number, number][],
-    chosen: place === "all" ? undefined : place,
+    frame: `transition ${look.region}`,
+    fit: look.fit,
+    whole: look.whole,
+    chosen: wide ? undefined : place,
     open: new Set(places.map(([c]) => c)),
     // Opening plants light up under a ring that closes in on them; closing plants fade out.
     changes: plants ? {
@@ -62,12 +69,13 @@ export const transition: Mode = async ({ view, status, sources, change }) => {
   if (!capacity || !plants) return { picture, places, panel: [el("h2", {}, "Transition"), el("p", { class: "empty" }, "No data"), ...notes] };
 
   const here = capacity.places[place];
+  const gw = (f: Form) => here.gw[f] ?? here.total.map(() => 0);
   const p = capacity.provenance;
   const at = year - capacity.years[0];
-  const name = capacity.names[place];
+  const name = world.regions[place] ?? world.countries[place].name;
   const end = year === last ? `in ${longDate(p.date)}` : `at the end of ${year}`; // the list was made during its last year
-  const forms = capacity.forms.filter((f) => here.gw[f][at] >= 0.05).sort((a, b) => here.gw[b][at] - here.gw[a][at]);
-  const events = (key: "start" | "end") => changed.filter((i) => plants[key][i] === year && (place === "all" || plants.countries[plants.country[i]] === place)).slice(0, 6);
+  const forms = capacity.forms.filter((f) => gw(f)[at] >= 0.05).sort((a, b) => gw(b)[at] - gw(a)[at]);
+  const events = (key: "start" | "end") => changed.filter((i) => plants[key][i] === year && inside(i)).slice(0, 6);
   const list = (title: string, key: "start" | "end") => el("div", {}, el("h3", {}, title, el("span", {}, "MW")),
     bars(events(key).map((i) => ({ label: plants.name[i], color: FORMS[plants.forms[plants.form[i]]].color, size: plants.mw[i], value: sourced({ ...p, kind: "reported", note: "Units of one plant with the same years are added up." }, num(plants.mw[i], 0), "MW", plants.name[i]) }))));
 
@@ -84,16 +92,16 @@ export const transition: Mode = async ({ view, status, sources, change }) => {
     el("p", { class: "lead" }, sourced(p, num(here.total[at]), "GW", `Power plants open ${end}`), ` GW of power plants ${end}`),
     el("div", { class: "timeline" }, playButton(start, () => change({}), {}), slider("Year", FIRST, last, year, (y) => { stopPlaying(); change({ year: y }); }, String), el("output", {}, String(year))),
     ...notes,
-    chart({ title: "Power plants open at the end of each year", unit: "GW", steps: capacity.years.map(String), stacked: true, mark: { at }, series: capacity.forms.map((f) => ({ label: FORMS[f].label, color: FORMS[f].color, values: here.gw[f] })), source: p }),
+    chart({ title: "Power plants open at the end of each year", unit: "GW", steps: capacity.years.map(String), stacked: true, mark: { at }, series: capacity.forms.map((f) => ({ label: FORMS[f].label, color: FORMS[f].color, values: gw(f) })), source: p }),
     el("section", {}, el("h3", {}, `Open ${end}`, el("span", {}, "GW")),
-      bars(forms.map((f) => ({ label: FORMS[f].label, color: FORMS[f].color, size: here.gw[f][at], value: sourced(p, num(here.gw[f][at]), "GW", FORMS[f].label) }))), sourceLine(p)),
+      bars(forms.map((f) => ({ label: FORMS[f].label, color: FORMS[f].color, size: gw(f)[at], value: sourced(p, num(gw(f)[at]), "GW", FORMS[f].label) }))), sourceLine(p)),
     el("section", {}, el("h3", { class: "big" }, `What changed in ${year}${year === last ? `, up to ${longDate(p.date)}` : ""}`),
       el("p", { class: "note" }, sourced(p, num(here.opened[at], 2), "GW", `Opened in ${year}`), " GW opened and ", sourced(p, num(here.closed[at], 2), "GW", `Closed in ${year}`), " GW closed. The largest:"),
       el("div", { class: "columns two" }, list("Opened", "start"), list("Closed", "end")), sourceLine(p)),
     el("p", { class: "note" }, `Plants of ${RINGED} MW or more get a white ring in the year they open and a grey ring in the year they close.`),
     here.noStart >= 0.005 ? el("p", { class: "note" }, sourced(p, num(here.noStart), "GW", "Open, opening year unknown"), " GW is in use but has no known opening year, so it is missing from the map, the chart and these totals.") : "",
     el("p", { class: "note" }, "Rooftop solar and many small plants aren't in this list, so recent years are less complete for solar and wind."),
-    table(["Form", ...[1990, 2010, year].map((y) => `GW, ${y}`)], capacity.forms.map((f) => [FORMS[f].label, ...[1990, 2010, year].map((y) => num(here.gw[f][y - capacity.years[0]]))])),
+    table(["Form", ...[1990, 2010, year].map((y) => `GW, ${y}`)], capacity.forms.map((f) => [FORMS[f].label, ...[1990, 2010, year].map((y) => num(gw(f)[y - capacity.years[0]]))])),
   ];
   return { picture, places, panel: panel.filter((x): x is HTMLElement => x !== "") };
 };

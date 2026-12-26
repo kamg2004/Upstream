@@ -19,6 +19,8 @@ from collections.abc import Callable
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+import baci
+import countries
 import elia
 import entsog
 import eurostat
@@ -30,11 +32,13 @@ import prices
 import publish
 import scenes
 import smard
+import world
 from publish import OUT, write
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
 REVISED = 7  # days; operators still correct their readings for about a week
+WEEKLY = 6.5  # days
 ENOUGH = 600  # readings; a gas day has about 800 and arrives the next morning
 
 
@@ -171,13 +175,51 @@ MORE_NAMES = {
 }  # fmt: skip
 
 
+def world_mix(_: str | None) -> str:
+    """The sources are yearly and one is a large file, so a copy younger than a week is good enough."""
+    before = read("mix-world.json") or {}
+    now = datetime.now(timezone.utc)
+    if before.get("fetched") and now - datetime.fromisoformat(before["fetched"]) < timedelta(days=WEEKLY):
+        return before["until"]
+    found = world.fetch()
+    newest = str(found["years"][-1])
+    eurostat_says = (read("mix.json") or {}) if SOURCES["eurostat"]["publish"] else {}
+    # Eurostat knows its countries better, wood included, unless a country stopped reporting to it.
+    found["replaces"] = [
+        code for code, c in eurostat_says.get("countries", {}).items()
+        if code in found["countries"] and eurostat_says["years"][c["latest"]] < int(newest) - 1
+    ]  # fmt: skip
+    eia = {"source": "US Energy Information Administration, International Energy Statistics", "url": world.EIA_PAGE, "date": newest, "key": "eia"}
+    without = "Wood and dung burned in homes are not counted."
+    found |= {
+        "fetched": now.isoformat(timespec="seconds"),
+        "until": newest,
+        "provenance": {
+            "balance": eia | {"kind": "reported", "note": f"Primary energy consumption, converted from British thermal units. {without}"},
+            "share": eia | {"kind": "calculated", "note": f"Share of the country's primary energy consumption. {without}"},
+            "sum": eia | {"kind": "calculated", "note": f"The countries of this part of the world, added up by Upstream. {without}"},
+            "coal": eia | {"kind": "reported", "note": "All coal, coke left out."},
+            "power": {"source": "Ember, Yearly Electricity Data", "url": world.EMBER_PAGE, "date": newest, "key": "ember", "kind": "calculated", "note": "Share of the power generated in that year. Oil includes other fossil fuels."},
+        },
+    }  # fmt: skip
+    write(OUT / "mix-world.json", found)
+    return newest
+
+
+def trade(_: str | None) -> str:
+    years = baci.flows(baci.rows())
+    for year, goods in years.items():
+        write(OUT / "trade" / f"{year}.json", baci.year_file(year, goods))
+    write(OUT / "trade-totals.json", baci.totals(years))
+    return str(max(years))
+
+
 def plants(_: str | None) -> str:
     built = gem.units()
     source = {
         "source": "Global Energy Monitor, Global Integrated Power Tracker", "url": gem.PAGE, "date": "2026-09", "key": "gem",
     }  # fmt: skip
     capacity = gem.capacity(built, date.today().year)
-    capacity["names"] = MORE_NAMES | publish.NAMES | {"all": "Europe"}
     capacity["provenance"] = source | {"kind": "calculated", "note": "Capacity of the listed plants, added up by Upstream. September 2026 release. Rooftop solar and many small plants aren't listed."}
     write(OUT / "plants.json", gem.plants(built))
     write(OUT / "capacity.json", capacity)
@@ -208,6 +250,8 @@ JOBS: dict[str, tuple[list[str], Callable[[str | None], str], list[str]]] = {
     "power": (["elia", "entsog"], belgian_power, ["power/*.json"]),
     "ships": (["portwatch"], ships, ["ships.json"]),
     "mix": (["eurostat"], mix, ["mix.json"]),
+    "world-mix": (["eia", "ember"], world_mix, ["mix-world.json"]),
+    "trade": (["baci"], trade, ["trade/*.json", "trade-totals.json"]),
     "plants": (["gem"], plants, ["plants.json", "capacity.json", "pipelines.json"]),
     "scenes": (["entsog", "eurostat", "portwatch", "smard"], stories, ["scenes.json"]),
 }
@@ -255,6 +299,7 @@ def run(jobs: list[str], since: str | None) -> int:
             if not isinstance(error, (OSError, RuntimeError)):
                 traceback.print_exc()
     write(OUT / "status.json", status)
+    write(OUT / "countries.json", {"regions": countries.REGIONS, "countries": countries.load()})
     write(OUT / "sources.json", {k: v for k, v in SOURCES.items() if v["publish"]})
     write(OUT / "index.json", {
         "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),

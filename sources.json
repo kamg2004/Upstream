@@ -55,11 +55,43 @@
     "how_often": "By hand, with every new release",
     "publish": true
   },
+  "eia": {
+    "name": "US Energy Information Administration",
+    "link": "https://www.eia.gov/international/data/world",
+    "licence": "Public domain",
+    "credit": "Energy use of every country and coal trade: US Energy Information Administration, International Energy Statistics",
+    "how_often": "Every week, though the figures are yearly",
+    "publish": true
+  },
+  "ember": {
+    "name": "Ember",
+    "link": "https://ember-energy.org/data/yearly-electricity-data/",
+    "licence": "CC BY 4.0",
+    "credit": "Power generation outside Eurostat's area: Ember, Yearly Electricity Data",
+    "how_often": "Every week, though the figures are yearly",
+    "publish": true
+  },
+  "baci": {
+    "name": "CEPII, BACI",
+    "link": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
+    "licence": "Etalab Open Licence 2.0",
+    "credit": "Yearly trade in oil, LNG and coal: CEPII, BACI, release of January 2026. Gaulier, G. and Zignago, S. (2010), BACI: International Trade Database at the Product-Level, CEPII Working Paper 2010-23",
+    "how_often": "By hand, with every new release",
+    "publish": true
+  },
   "world-atlas": {
     "name": "world-atlas",
     "link": "https://github.com/topojson/world-atlas",
     "licence": "ISC",
     "credit": "Country shapes: world-atlas, from Natural Earth",
+    "how_often": "Fixed",
+    "publish": true
+  },
+  "natural-earth": {
+    "name": "Natural Earth",
+    "link": "https://www.naturalearthdata.com",
+    "licence": "Public domain",
+    "credit": "Country names and where to draw them: Natural Earth",
     "how_often": "Fixed",
     "publish": true
   },

@@ -1,20 +1,31 @@
 import { PathLayer } from "@deck.gl/layers";
 import { PathStyleExtension } from "@deck.gl/extensions";
 import { FLOWS } from "../colours";
-import { load, loadGas, type At, type Flow, type Pipeline, type PowerDay, type Ships } from "../data";
+import { load, loadGas, loadWorld, type At, type Flow, type Pipeline, type PowerDay, type Ships, type TradeTotals } from "../data";
 import { ageNotes, column, el, longDate, num, sourced, sourceLine, table, type Bar } from "../ui";
 import { gasPlaces, lightNote } from "./origins";
 import { toCountry, type Mode } from "./mode";
+import { trade, viewChips } from "./trade";
 
-export const flows: Mode = async ({ view, date, status, sources }) => {
+export const flows: Mode = async (context) => {
+  const { view, date, status, sources, change } = context;
+  const [world, totals] = await Promise.all([loadWorld(), load<TradeTotals>("trade-totals.json")]);
+  if (view.goods) return trade(context);
   const [gas, power, ships, pipes] = await Promise.all([
     date ? loadGas(date) : null,
     date ? load<PowerDay>(`power/${date}.json`) : null,
     load<Ships>("ships.json"),
     load<Pipeline[]>("pipelines.json"),
   ]);
-  const places = gasPlaces(gas);
+  const daily = gasPlaces(gas);
   const country = toCountry(view.country);
+  // The daily flows are European. Anywhere else, Flows shows the yearly trade.
+  if (country in world.regions || (country in world.countries && !daily.some(([c]) => c === country))) return trade(context);
+  const traders = new Set(totals ? Object.values(totals.goods).flatMap((g) => Object.keys(g)) : []);
+  const places: [string, string][] = [
+    ...(totals ? [["world", world.regions.world] as [string, string]] : []), ...daily,
+    ...Object.entries(world.countries).filter(([c]) => traders.has(c) && !daily.some(([d]) => d === c)).map(([c, w]): [string, string] => [c, w.name]),
+  ].sort((a, b) => (a[0] === "world" ? -1 : b[0] === "world" ? 1 : a[1].localeCompare(b[1], "en")));
   const code = country === "LU" ? "BE" : country; // one gas zone
   const name = places.find(([c]) => c === country)?.[1] ?? "This country";
   const touches = (f: Flow, c: string) => f.codes.includes(c);
@@ -60,6 +71,7 @@ export const flows: Mode = async ({ view, date, status, sources }) => {
   const kindRow = (kind: string) => (f: Flow) => [`${f.from} to ${f.to}`, kind, num(f.gwh)];
   const panel = [
     el("h2", {}, name),
+    viewChips(view, change, true),
     el("p", { class: "lead" }, date ? `What crossed its borders on ${longDate(date)}` : "No data"),
     ...ageNotes(status, sources, ["gas", "power", "ships"]),
     block("Gas by pipeline", FLOWS.gas, gas, gas?.flows, code, "no data"),

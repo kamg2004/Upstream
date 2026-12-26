@@ -2,7 +2,7 @@ import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-sans/600.css";
 import "./style.css";
-import { load, type Index, type Scene, type Sources, type Status } from "./data";
+import { load, loadWorld, type Index, type Scene, type Sources, type Status } from "./data";
 import { Globe } from "./map";
 import { flows } from "./modes/flows";
 import { mix } from "./modes/mix";
@@ -20,15 +20,15 @@ const LABELS: Record<ModeName, string> = { origins: "Origins", flows: "Flows", p
 const DRAW: Record<ModeName, Mode> = { origins, flows, prices, mix, transition };
 const SUBJECT: Record<ModeName, string> = {
   origins: "Where Europe's gas was really produced",
-  flows: "Gas, electricity and ships on the move",
+  flows: "Gas, electricity, oil, coal and ships on the move",
   prices: "What power costs for the day ahead",
-  mix: "What each country runs on",
-  transition: "Power plants opening and closing since 1950",
+  mix: "What every country runs on",
+  transition: "Power plants opening and closing worldwide since 1950",
 };
 
 const byId = (id: string) => document.getElementById(id)!;
-const [index, status, sources, scenes] = await Promise.all([
-  load<Index>("index.json"), load<Status>("status.json"), load<Sources>("sources.json"), load<{ scenes: Scene[] }>("scenes.json"),
+const [index, status, sources, scenes, world] = await Promise.all([
+  load<Index>("index.json"), load<Status>("status.json"), load<Sources>("sources.json"), load<{ scenes: Scene[] }>("scenes.json"), loadWorld(),
 ]);
 const days = index ?? { updated: "", gas: [], prices: [], power: [], tanks: [] };
 const view: View = readView();
@@ -49,6 +49,8 @@ const date = byId("date") as HTMLInputElement;
 
 function setMode(mode: ModeName): void {
   stopPlaying();
+  // These two have no totals for the world or its parts.
+  if ((mode === "origins" || mode === "prices") && view.country in world.regions) view.country = "BE";
   change({ mode, year: mode === view.mode ? view.year : null, page: null, scene: null, step: 0, camera: null });
 }
 
@@ -66,7 +68,7 @@ async function draw(): Promise<void> {
   const scene = scenes?.scenes.find((s) => s.id === view.scene);
   view.step = scene ? Math.min(view.step, scene.steps.length - 1) : 0;
   const step = scene?.steps[view.step];
-  if (step) Object.assign(view, { mode: step.view.mode, country: step.view.country ?? view.country, date: step.view.date ?? "", quarter: null });
+  if (step) Object.assign(view, { mode: step.view.mode, country: step.view.country ?? view.country, date: step.view.date ?? "", quarter: null, goods: null, year: null });
   writeView(view);
 
   const context: Context = { view, date: dayFor(view.mode, view.date), index: days, status, sources, change };
@@ -81,7 +83,7 @@ async function draw(): Promise<void> {
   const what = `${view.page}/${view.scene}/${view.step}/${view.mode}/${view.country}`;
   setPanel(panel, what !== shown);
   shown = what;
-  header(drawn.places, context.date, !!step || !!view.page);
+  header(drawn.places, context.date, !!step || !!view.page, drawn.yearly ?? false);
   await globe?.show(drawn.picture, step?.view.camera);
 }
 
@@ -123,7 +125,7 @@ function setPanel(nodes: Node[], fresh: boolean): void {
   }
 }
 
-function header(places: [string, string][], day: string, hide: boolean): void {
+function header(places: [string, string][], day: string, hide: boolean, yearly: boolean): void {
   for (const b of tabs.querySelectorAll("button")) b.setAttribute("aria-pressed", String(!hide && b.dataset.mode === view.mode));
   byId("scenes").setAttribute("aria-pressed", String(view.page === "scenes" || !!view.scene));
   byId("credits").setAttribute("aria-pressed", String(view.page === "credits"));
@@ -132,14 +134,20 @@ function header(places: [string, string][], day: string, hide: boolean): void {
   document.title = `${LABELS[view.mode]} – Upstream`;
 
   const code = view.mode === "prices" ? toZone(view.country) : toCountry(view.country);
-  const options = places.some(([c]) => c === code) ? places : [...places, [code, code === "all" ? "Choose a country" : code] as [string, string]].sort(byName);
+  const named = world.countries[code]?.name ?? "Choose a country";
+  const options = places.some(([c]) => c === code) ? places : [...places, [code, named] as [string, string]].sort(byName);
   const now = options.map(([c, n]) => c + n).join();
-  if (now !== lastPlaces) country.replaceChildren(...options.map(([c, n]) => el("option", { value: c }, n)));
+  if (now !== lastPlaces) {
+    const option = ([c, n]: [string, string]) => el("option", { value: c }, n);
+    const regions = options.filter(([c]) => c in world.regions);
+    const rest = options.filter(([c]) => !(c in world.regions));
+    country.replaceChildren(...(regions.length ? [el("optgroup", { label: "Parts of the world" }, ...regions.map(option)), el("optgroup", { label: "Countries" }, ...rest.map(option))] : options.map(option)));
+  }
   lastPlaces = now;
   country.value = code;
 
   const all = daysOf(view.mode);
-  byId("day").hidden = !all.length;
+  byId("day").hidden = !all.length || yearly;
   date.min = all[0] ?? "";
   date.max = all.at(-1) ?? "";
   if (date.value !== day) date.value = day;

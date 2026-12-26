@@ -1,5 +1,5 @@
 import { GROUPS } from "../colours";
-import { load, loadGas, type At, type GasDay, type Row, type Suppliers, type Tanks, type TrailEnd, type Zone } from "../data";
+import { load, loadGas, loadWorld, type At, type GasDay, type Row, type Suppliers, type Tanks, type TrailEnd, type Zone } from "../data";
 import type { Dot, Picture } from "../map";
 import { DAY, distances, perLight } from "../motion";
 import { ageNotes, bars, column, el, longDate, num, pct, sourced, sourceLine, stack, table, type Bar } from "../ui";
@@ -58,14 +58,14 @@ export const gasPlaces = (day: GasDay | null): [string, string][] =>
   day ? [...Object.entries(day.zones).map(([c, z]): [string, string] => [c, z.name]), ...(day.aliases.LU ? [["LU", "Luxembourg"] as [string, string]] : [])].sort(byName) : [];
 
 export const origins: Mode = async ({ view, date, status, sources }) => {
-  const [day, tanks] = await Promise.all([date ? loadGas(date) : null, date ? load<Tanks>(`tanks/${date}.json`) : null]);
+  const [world, day, tanks] = await Promise.all([loadWorld(), date ? loadGas(date) : null, date ? load<Tanks>(`tanks/${date}.json`) : null]);
   const country = toCountry(view.country);
   const places = gasPlaces(day);
-  const name = places.find(([c]) => c === country)?.[1] ?? "This country";
+  const name = places.find(([c]) => c === country)?.[1] ?? world.countries[country]?.name ?? "This country";
   const zone = day?.zones[day.aliases[country] ?? country] ?? null;
   const picture = trailPicture(country, day?.aliases[country] ?? country, zone, new Set(places.map(([c]) => c)));
   const notes = ageNotes(status, sources, ["gas"]);
-  if (!day || !zone) return { picture, places, panel: [el("h2", {}, name), el("p", { class: "empty" }, "No data"), ...notes] };
+  if (!day || !zone) return { picture, places, panel: [el("h2", {}, name), el("p", { class: "empty" }, "No data"), el("p", { class: "note" }, "The daily gas trace covers the countries in ENTSOG's feed, all in or next to Europe. Flows, Mix and Transition cover the rest of the world."), ...notes] };
 
   const value = (r: Row, text: string, unit: string, what: string) => sourced(day.provenance[r.prov], text, unit, `${what}: ${r.label}`);
   const bar = (r: Row, what: string, share: boolean): Bar => ({

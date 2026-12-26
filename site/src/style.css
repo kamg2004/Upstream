@@ -54,6 +54,8 @@ input[type="range"] { width: 100%; min-height: 32px; accent-color: #cfd3d6; }
 .chip { min-height: 32px; padding: 4px 12px; border: 1px solid #42474b; border-radius: 4px; }
 .chip:hover { border-color: var(--soft); }
 .chip[aria-pressed="true"], .chip.main { background: #33383c; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; font-size: 14px; }
+.traded { margin-top: 24px; }
 .steps { display: flex; gap: 8px; margin-top: 20px; }
 .story { margin-top: 14px; max-width: 46ch; font-size: 19px; line-height: 1.5; }
 .card { display: grid; gap: 4px; width: 100%; margin-top: 14px; padding: 14px 16px; text-align: left; background: #202326; border-radius: 6px; }

@@ -36,6 +36,13 @@ export const FORM_ORDER = Object.keys(FORMS) as Form[];
 /** Flows mode shows two things that move. Gas keeps its colour as an energy form. */
 export const FLOWS = { gas: FORMS.gas.color, power: "#7fd6ea", ships: "#cfd3d6" };
 
+/** The yearly trade: each good has the colour of its energy form. */
+export const GOODS = {
+  oil: { label: "Crude oil", color: FORMS.oil.color },
+  lng: { label: "LNG", color: GROUPS.lng.color },
+  coal: { label: "Coal", color: FORMS.coal.color },
+};
+
 /** Prices run along one hue, from dark to light. */
 export const PRICE_RAMP: [number, string][] = [[0, "#4a3413"], [50, "#85601f"], [100, "#bd8a2f"], [150, "#e6b551"], [200, "#ffe09a"]];
 

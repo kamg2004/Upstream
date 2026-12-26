@@ -8,7 +8,7 @@ import run
 
 HOSTS = {
     "entsog": "entsog.eu", "gie": "gie.eu", "eurostat": "ec.europa.eu",
-    "smard": "smard.de", "elia": "elia.be", "portwatch": "arcgis.com",
+    "smard": "smard.de", "elia": "elia.be", "portwatch": "arcgis.com", "eia": "eia.gov",
 }  # fmt: skip
 
 
