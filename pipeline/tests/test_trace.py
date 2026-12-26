@@ -89,7 +89,8 @@ def test_only_the_netherlands_and_germany_change_much(briefed, cleaned):
 def test_published_numbers_are_the_traced_ones(cleaned, date):
     page = build(FROZEN, date, as_briefed=False)
     for code, zone in page["zones"].items():
-        assert sum(r["share"] for r in zone["origins"]) == pytest.approx(1, abs=1e-6)
+        # Origins that together stay below 0.05% would show as 0.0, so they aren't listed.
+        assert 0.9995 < sum(r["share"] for r in zone["origins"]) < 1 + 1e-6
         assert sum(r["gwh"] for r in zone["entries"]) == pytest.approx(zone["inflow"]["gwh"], abs=0.3)
         shown = {r["label"]: 100 * r["share"] for r in zone["origins"]}
         assert shown["Norway"] == pytest.approx(percent(cleaned[date], code)["NO"])
