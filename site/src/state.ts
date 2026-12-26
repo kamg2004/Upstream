@@ -50,8 +50,11 @@ export function writeView(v: View): void {
     add("country", v.country);
     if (v.mode !== "mix" && v.mode !== "transition") add("date", v.date);
     if (v.mode === "prices") add("quarter", v.quarter);
-    if (v.mode === "transition") add("year", v.year);
+    if (v.mode === "transition" || v.mode === "mix") add("year", v.year);
   }
   if (v.camera) q.push(`camera=${v.camera.map((n) => +n.toFixed(2)).join(",")}`);
-  history.replaceState(null, "", `?${q.join("&")}`);
+  // Browsers refuse the address bar more than a few changes a second, which playing would go past.
+  clearTimeout(waiting);
+  waiting = window.setTimeout(() => history.replaceState(null, "", `?${q.join("&")}`), 200);
 }
+let waiting = 0;

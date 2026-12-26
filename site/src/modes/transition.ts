@@ -1,17 +1,12 @@
 import { ScatterplotLayer } from "@deck.gl/layers";
 import { FORMS, rgb } from "../colours";
 import { load, type Capacity, type Plants } from "../data";
-import { ageNotes, bars, button, chart, el, longDate, num, slider, sourced, sourceLine, table } from "../ui";
+import { play, playButton, stopPlaying } from "../player";
+import { ageNotes, bars, chart, el, longDate, num, slider, sourced, sourceLine, table } from "../ui";
 import { byName, toCountry, type Mode } from "./mode";
 
 const FIRST = 1950;
 const RINGED = 20; // MW; ringing every small solar park would hide the map
-let playing = 0;
-export const stopPlaying = () => {
-  clearInterval(playing);
-  playing = 0;
-};
-
 export const transition: Mode = async ({ view, status, sources, change }) => {
   const [plants, capacity] = await Promise.all([load<Plants>("plants.json"), load<Capacity>("capacity.json")]);
   const last = capacity?.years.at(-1) ?? new Date().getFullYear();
@@ -22,14 +17,19 @@ export const transition: Mode = async ({ view, status, sources, change }) => {
   const place = capacity?.places[country] ? country : "all";
 
   const open: number[] = [];
+  const opening: number[] = [];
+  const closing: number[] = [];
   const changed: number[] = [];
   if (plants)
     for (let i = 0; i < plants.mw.length; i++) {
       if (plants.start[i] === year || plants.end[i] === year) changed.push(i); // largest first
-      if (plants.start[i] <= year && (!plants.end[i] || plants.end[i] > year)) open.push(i);
+      if (plants.end[i] === year && plants.start[i] < year) closing.push(i);
+      if (plants.start[i] === year && plants.end[i] !== year) opening.push(i);
+      else if (plants.start[i] <= year && (!plants.end[i] || plants.end[i] > year)) open.push(i);
     }
-  const layer = (id: string, data: number[], fill: boolean) => new ScatterplotLayer<number>({
-    id, data,
+  const layer = (id: string, data: number[], fill: boolean, size = 1, opacity = 1) => new ScatterplotLayer<number>({
+    id, data, opacity,
+    radiusScale: size,
     getPosition: (i) => [plants!.lon[i], plants!.lat[i], 1500],
     getRadius: (i) => 1 + 0.2 * Math.sqrt(plants!.mw[i]) + (fill ? 0 : 2),
     radiusUnits: "pixels",
@@ -40,12 +40,23 @@ export const transition: Mode = async ({ view, status, sources, change }) => {
     getLineWidth: 1,
     lineWidthUnits: "pixels",
   });
+  const steady = plants && layer("plants", open, true);
+  const ringed = plants ? changed.filter((i) => plants.mw[i] >= RINGED) : [];
   const picture = {
     frame: "transition",
     fit: [[-9, 37], [27, 64]] as [number, number][],
     chosen: place === "all" ? undefined : place,
     open: new Set(places.map(([c]) => c)),
-    under: plants ? [layer("plants", open, true), layer("changes", changed.filter((i) => plants.mw[i] >= RINGED), false)] : [],
+    // Opening plants light up under a ring that closes in on them; closing plants fade out.
+    changes: plants ? {
+      key: String(year),
+      layers: (done: number) => [
+        steady!,
+        layer("closing", closing, true, 1, 1 - done),
+        layer("opening", opening, true, done),
+        layer("changes", ringed, false, 1 + 2 * (1 - done), 0.25 + 0.75 * done),
+      ],
+    } : undefined,
   };
   const notes = ageNotes(status, sources, []);
   if (!capacity || !plants) return { picture, places, panel: [el("h2", {}, "Transition"), el("p", { class: "empty" }, "No data"), ...notes] };
@@ -60,23 +71,18 @@ export const transition: Mode = async ({ view, status, sources, change }) => {
   const list = (title: string, key: "start" | "end") => el("div", {}, el("h3", {}, title, el("span", {}, "MW")),
     bars(events(key).map((i) => ({ label: plants.name[i], color: FORMS[plants.forms[plants.form[i]]].color, size: plants.mw[i], value: sourced({ ...p, kind: "reported", note: "Units of one plant with the same years are added up." }, num(plants.mw[i], 0), "MW", plants.name[i]) }))));
 
-  const play = button(playing ? "Pause" : "Play", () => {
-    if (playing) {
-      stopPlaying();
-      change({});
-      return;
-    }
-    let y = year >= last ? FIRST : year;
-    playing = window.setInterval(() => {
-      if (y >= last) stopPlaying();
-      change({ year: Math.min(y++, last) });
+  const start = () => {
+    let y = year >= last ? FIRST - 1 : year;
+    play(() => {
+      change({ year: ++y });
+      return y < last;
     }, 450);
-  }, { class: "chip" });
+  };
 
   const panel = [
     el("h2", {}, name),
     el("p", { class: "lead" }, sourced(p, num(here.total[at]), "GW", `Power plants open ${end}`), ` GW of power plants ${end}`),
-    el("div", { class: "timeline" }, play, slider("Year", FIRST, last, year, (y) => { stopPlaying(); change({ year: y }); }, String), el("output", {}, String(year))),
+    el("div", { class: "timeline" }, playButton(start, () => change({}), {}), slider("Year", FIRST, last, year, (y) => { stopPlaying(); change({ year: y }); }, String), el("output", {}, String(year))),
     ...notes,
     chart({ title: "Power plants open at the end of each year", unit: "GW", steps: capacity.years.map(String), stacked: true, mark: { at }, series: capacity.forms.map((f) => ({ label: FORMS[f].label, color: FORMS[f].color, values: here.gw[f] })), source: p }),
     el("section", {}, el("h3", {}, `Open ${end}`, el("span", {}, "GW")),

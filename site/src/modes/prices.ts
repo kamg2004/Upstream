@@ -1,7 +1,8 @@
 import { priceColour } from "../colours";
 import { load, type PriceDay, type ZoneShapes } from "../data";
 import { ageNotes, bars, button, chart, clock, el, longDate, num, slider, sourced, sourceLine, table } from "../ui";
-import { RISE } from "../map";
+import { play, playButton, playing, stopPlaying } from "../player";
+import { DAY } from "../motion";
 import { byName, toZone, type Mode } from "./mode";
 
 export const prices: Mode = async ({ view, date, status, sources, change }) => {
@@ -13,7 +14,7 @@ export const prices: Mode = async ({ view, date, status, sources, change }) => {
   const of = Object.fromEntries(Object.entries(day?.zones ?? {}).map(([c, z]) => [c, now(z)]));
   const gaps = (day?.borders ?? []).map((b) => ({ ...b, gap: quarter === null ? b.gap : b.gaps[quarter] })).sort((a, b) => b.gap - a.gap);
   const names = shapes && day
-    ? Object.entries(day.zones).map(([c, z]) => ({ at: shapes.centres[c], color: "#ffffff", radius: 0, height: Math.max(of[c], 0) * RISE + 9000, label: `€${num(now(z), 0)}` }))
+    ? Object.entries(day.zones).map(([c, z]) => ({ at: shapes.centres[c], color: "#ffffff", radius: 0, zone: c, label: `€${num(now(z), 0)}` }))
     : [];
   const picture = {
     frame: "prices",
@@ -21,6 +22,7 @@ export const prices: Mode = async ({ view, date, status, sources, change }) => {
     open: new Set(places.map(([c]) => c)),
     prices: shapes && day ? { shapes, of, gaps } : undefined,
     dots: names,
+    glide: playing() && day ? DAY / day.times.length : undefined,
   };
   const notes = ageNotes(status, sources, ["prices"]);
   const chosen = day?.zones[zone];
@@ -29,9 +31,17 @@ export const prices: Mode = async ({ view, date, status, sources, change }) => {
   const p = quarter === null ? day.provenance.average : day.provenance.price;
   const when = quarter === null ? "on average" : `at ${clock(day.times[quarter])}`;
   const say = (q: number) => clock(day.times[q]);
-  const time = el("div", { class: "timeline" },
-    button("Day average", () => change({ quarter: null }), { "aria-pressed": String(quarter === null), class: "chip" }),
-    slider("Time of day", 0, day.times.length - 1, quarter ?? 0, (q) => change({ quarter: q }), say),
+  const start = () => {
+    let q = quarter === null || quarter >= day.times.length - 1 ? -1 : quarter;
+    play(() => {
+      change({ quarter: ++q });
+      return q < day.times.length - 1;
+    }, (DAY * 1000) / day.times.length);
+  };
+  const time = el("div", { class: "timeline four" },
+    playButton(start, () => change({}), { "aria-label": playing() ? "Pause" : "Play the day" }),
+    button("Day average", () => { stopPlaying(); change({ quarter: null }); }, { "aria-pressed": String(quarter === null), class: "chip" }),
+    slider("Time of day", 0, day.times.length - 1, quarter ?? 0, (q) => { stopPlaying(); change({ quarter: q }); }, say),
     el("output", {}, quarter === null ? "" : say(quarter)));
   const panel = [
     el("h2", {}, chosen?.name ?? "Power prices"),

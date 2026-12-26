@@ -1,8 +1,7 @@
 import { MapLibreOverlay } from "@deck.gl/maplibre";
 import type { Layer } from "@deck.gl/core";
 import { PathLayer, ScatterplotLayer, TextLayer } from "@deck.gl/layers";
-import { TripsLayer } from "@deck.gl/geo-layers";
-import { Map as GlobeMap, Marker, setWorkerUrl } from "maplibre-gl";
+import { LngLat, Map as GlobeMap, Marker, setWorkerUrl, type LngLatLike } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { feature } from "topojson-client";
@@ -10,7 +9,8 @@ import type { GeometryCollection, Topology } from "topojson-specification";
 import atlasUrl from "world-atlas/countries-50m.json?url";
 import type { Position } from "geojson";
 import type { At, ZoneShapes } from "./data";
-import { priceColour, rgb } from "./colours";
+import { FLOWS, priceColour, rgb } from "./colours";
+import { along, ease, onStill, sparks, still, stream, StreamLayer, type Strand } from "./motion";
 
 setWorkerUrl(workerUrl);
 
@@ -23,17 +23,21 @@ const NUMERIC: Record<string, string> = {
   "752": "SE", "756": "CH", "792": "TR", "804": "UA", "807": "MK", "826": "UK",
 };
 
-const LAP = 6; // seconds for a pulse to run along a line
-const TAIL = 0.35;
+const TRACE = 1.8; // seconds for a trail to run back to its furthest origin
+const GLIDE = 0.6; // seconds for widths, heights and plants to reach their new size
 const LIFT = 4000; // metres; keeps dots above the lines that end in them, and those above the pipelines
 export const RISE = 1900; // metres of height per €/MWh
 
 export interface Line {
+  /** Stays the same from day to day, so that the width can glide. */
+  key: string;
   path: At[];
   /** Colours side by side, each as wide as its volume. */
   parts: { color: string; volume: number }[];
   /** Drawn back, because it doesn't touch the chosen country. */
   faint?: boolean;
+  /** Degrees along the trail from the chosen country to the end of this line. */
+  back?: number;
 }
 export interface Dot {
   at: At;
@@ -42,11 +46,16 @@ export interface Dot {
   label?: string;
   anchor?: "start" | "middle" | "end";
   below?: boolean;
-  /** Metres above the ground, for names on top of price blocks. */
-  height?: number;
+  /** The price zone whose block this name stands on. */
+  zone?: string;
+  /** Degrees along the trail from the chosen country. */
+  back?: number;
+  /** Ships a day; each one lights a spark. */
+  ships?: number;
   hollow?: boolean;
 }
-export interface Donut { code: string; at: At; size: number; image: Element; name: string }
+/** `draw` makes the ring, or brings the one from another year up to date. */
+export interface Donut { code: string; at: At; name: string; draw: (old: SVGElement | null) => SVGElement }
 export interface Picture {
   /** The same key keeps the camera where it is. */
   frame: string;
@@ -57,6 +66,14 @@ export interface Picture {
   lines?: Line[];
   /** Pixels of width per GWh. */
   scale?: number;
+  /** GWh per light on the lines. */
+  light?: number;
+  /** Trace the lines back from the chosen country when it is picked. */
+  trace?: boolean;
+  /** Layers that change with `key`, such as power plants with the year. `done` runs from 0 to 1. */
+  changes?: { key: string; layers: (done: number) => Layer[] };
+  /** Seconds in which this picture replaces the one before. */
+  glide?: number;
   dots?: Dot[];
   /** Layers that stand still underneath, such as pipelines and power plants. */
   under?: Layer[];
@@ -64,23 +81,34 @@ export interface Picture {
   donuts?: Donut[];
 }
 
-interface Strand { path: [number, number, number][]; times: number[]; color: [number, number, number]; width: number; faint: boolean }
-
-/** One strand per part of every line, side by side. */
-function strands(lines: Line[], scale: number, degreesPerPixel: number): Strand[] {
+/**
+ * One strand per part of every line, side by side. While a new day glides in,
+ * `was` holds the widths it started from and `glide` runs from 0 to 1.
+ */
+function strands({ lines = [], scale = 1, light = 1 }: Picture, degreesPerPixel: number, was: Map<string, number>, glide: number): [Strand[], Map<string, number>] {
   const out: Strand[] = [];
+  const widths = new Map<string, number>();
   for (const line of lines) {
-    const width = (volume: number) => Math.max(volume * scale, 0.9);
-    const total = line.parts.reduce((sum, p) => sum + width(p.volume), 0);
-    let edge = -total / 2;
-    for (const part of line.parts) {
-      const w = width(part.volume);
+    const wide = line.parts.map((part) => {
+      const id = `${line.key}/${part.color}`;
+      const before = was.get(id) ?? 0;
+      const width = Math.max(before + (part.volume * scale - before) * glide, 0.9);
+      widths.set(id, width);
+      return width;
+    });
+    let edge = -wide.reduce((sum, w) => sum + w, 0) / 2;
+    line.parts.forEach((part, i) => {
+      const w = wide[i];
       const path = shift(curve(line.path), (edge + w / 2) * degreesPerPixel).map(([x, y]): [number, number, number] => [x, y, LIFT / 2]);
-      out.push({ path, times: path.map((_, i) => i / (path.length - 1)), color: rgb(part.color), width: w, faint: line.faint ?? false });
+      const length = along(path);
+      out.push({
+        path, along: length, color: rgb(part.color), width: w, faint: line.faint ?? false,
+        stream: stream(part.volume, light, Math.max(part.volume * scale, 0.9), out.length, (line.back ?? 0) + length[length.length - 1]),
+      });
       edge += w;
-    }
+    });
   }
-  return out;
+  return [out, widths];
 }
 
 /**
@@ -134,16 +162,30 @@ export class Globe {
   private overlay = new MapLibreOverlay({ interleaved: true, layers: [] });
   private picture = EMPTY;
   private strands: Strand[] = [];
-  private markers: Marker[] = [];
+  private widths = new Map<string, number>();
+  private oldWidths = new Map<string, number>();
+  private heights: Record<string, number> = {};
+  private oldHeights: Record<string, number> = {};
+  private markers = new Map<string, { marker: Marker; image: SVGElement; name: string }>();
+  private borders: { path: [number, number, number][]; gap: number }[] = [];
+  /** When this picture came, when its trail starts, and when its lights began to move. */
+  private since = 0;
+  private traceFrom = 0;
+  private epoch = 0;
+  private change = { key: "", since: 0 };
+  private furthest = 0;
+  private laidAt = 0;
+  private opening = false;
   private framed: boolean;
   private lastFrame = "";
   private frame = 0;
-  private still = matchMedia("(prefers-reduced-motion: reduce)");
   readonly ready: Promise<void>;
 
   constructor(container: HTMLElement, camera: number[] | null, private onPick: (code: string) => void, onMove: (camera: number[]) => void) {
-    const [lon, lat, zoom, bearing, pitch] = camera ?? [6, 52, innerWidth < 760 ? 2.6 : 3.7, 0, 0];
-    this.framed = camera !== null; // a shared view keeps its own camera
+    // The first visit starts with the whole globe and flies in; a shared view keeps its own camera.
+    const [lon, lat, zoom, bearing, pitch] = camera ?? [-20, 25, 1.2, 0, 0];
+    this.framed = camera !== null;
+    this.opening = camera === null;
     this.map = new GlobeMap({
       container,
       canvasContextAttributes: { antialias: true },
@@ -162,7 +204,7 @@ export class Globe {
       },
     });
     this.ready = this.start(onMove);
-    this.still.addEventListener("change", () => this.animate());
+    onStill(() => this.animate());
   }
 
   private async start(onMove: (camera: number[]) => void): Promise<void> {
@@ -195,10 +237,7 @@ export class Globe {
       if (code) this.onPick(code);
     });
     this.map.on("mousemove", (e) => (this.map.getCanvas().style.cursor = under(e.point) ? "pointer" : ""));
-    this.map.on("zoomend", () => {
-      this.layLines();
-      this.animate();
-    });
+    this.map.on("zoomend", () => this.animate());
     this.map.on("moveend", () => {
       const c = this.map.getCenter();
       onMove([c.lng, c.lat, this.map.getZoom(), this.map.getBearing(), this.map.getPitch()]);
@@ -207,21 +246,37 @@ export class Globe {
 
   async show(picture: Picture, camera?: number[]): Promise<void> {
     await this.ready;
+    const now = performance.now();
+    const moved = picture.frame !== this.lastFrame;
     this.picture = picture;
+    this.since = now;
+    if (moved) this.epoch = now;
+    this.traceFrom = !picture.trace ? -Infinity : moved ? now + 350 : this.traceFrom;
+    this.furthest = Math.max(0, ...(picture.lines ?? []).map((l) => (l.back ?? 0) + along(l.path).at(-1)! * 1.05)) + 1;
+    // A trail that is traced back has its full width at once; any other line grows from what it was.
+    this.oldWidths = picture.trace && moved ? new Map((picture.lines ?? []).flatMap((l) => l.parts.map((p): [string, number] => [`${l.key}/${p.color}`, p.volume * (picture.scale ?? 1)]))) : this.widths;
+    this.oldHeights = picture.prices ? { ...this.heights } : {};
+    if (!picture.prices) this.heights = {};
+    if (picture.changes?.key !== this.change.key) this.change = { key: picture.changes?.key ?? "", since: now };
     this.map.setFilter("chosen", ["==", ["get", "code"], picture.chosen ?? "-"]);
     this.showPrices();
     this.showDonuts();
-    this.layLines();
     this.animate();
     if (camera) this.fly(camera);
-    else if (picture.frame !== this.lastFrame && !this.framed) this.turnTo(picture);
+    else if (moved && !this.framed) this.turnTo(picture);
     this.framed = false;
     this.lastFrame = camera ? "" : picture.frame;
   }
 
   private fly([lng, lat, zoom, bearing, pitch]: number[]): void {
     const small = this.map.getContainer().clientWidth < 760;
-    this.map.flyTo({ center: [lng, lat], zoom: small ? zoom - 0.7 : zoom, bearing, pitch, duration: this.still.matches ? 0 : 2600 });
+    this.go({ center: [lng, lat], zoom: small ? zoom - 0.7 : zoom, bearing, pitch }, 2600);
+  }
+
+  /** One flight for every change of view: it climbs a little on long ways and eases in and out. */
+  private go(to: { center: LngLatLike; zoom: number; bearing: number; pitch: number }, duration: number): void {
+    if (still()) this.map.jumpTo(to);
+    else this.map.flyTo({ ...to, duration, curve: 1.25, easing: ease, essential: true });
   }
 
   /** Price zones as blocks. They rise in the style's own 3D layer, so that they hide what is behind them. */
@@ -247,32 +302,64 @@ export class Globe {
       });
     }
     this.map.setLayoutProperty("zones", "visibility", "visible");
+  }
+
+  /** Brings the blocks, and the light on their borders, to where they are between two moments. */
+  private raise(glide: number): void {
+    const p = this.picture.prices;
+    if (!p) return;
     for (const f of p.shapes.shapes.features) {
       const zone = String(f.properties?.zone);
       const price = p.of[zone];
-      this.map.setFeatureState({ source: "zones", id: zone }, price === undefined ? { color: "#2f3336", height: 0 } : { color: priceColour(price), height: Math.max(price, 0) * RISE });
+      if (price === undefined) {
+        delete this.heights[zone];
+        this.map.setFeatureState({ source: "zones", id: zone }, { color: "#2f3336", height: 0 });
+        continue;
+      }
+      const before = this.oldHeights[zone] ?? 0;
+      const at = (this.heights[zone] = before + (price - before) * glide);
+      this.map.setFeatureState({ source: "zones", id: zone }, { color: priceColour(at), height: Math.max(at, 0) * RISE });
     }
-  }
-
-  private showDonuts(): void {
-    for (const m of this.markers) m.remove();
-    this.markers = (this.picture.donuts ?? []).map((d) => {
-      const node = document.createElement("div");
-      node.className = "donut";
-      node.title = d.name;
-      node.append(d.image);
-      node.addEventListener("click", (e) => {
-        e.stopPropagation();
-        this.onPick(d.code);
-      });
-      return new Marker({ element: node, opacityWhenCovered: "0" }).setLngLat(d.at).addTo(this.map);
+    const gaps = new Map(p.gaps.map((g) => [g.zones.join(), g.gap]));
+    this.borders = p.shapes.borders.flatMap((b) => {
+      const gap = gaps.get(b.zones.join());
+      if (gap === undefined) return [];
+      const height = Math.max(this.heights[b.zones[0]] ?? 0, this.heights[b.zones[1]] ?? 0, 0) * RISE + 12000;
+      return b.lines.map((line) => ({ path: line.map(([x, y]) => [x, y, height] as [number, number, number]), gap }));
     });
   }
 
+  private showDonuts(): void {
+    const wanted = new Map((this.picture.donuts ?? []).map((d) => [d.code, d]));
+    for (const [code, m] of this.markers)
+      if (!wanted.has(code)) {
+        m.marker.remove();
+        this.markers.delete(code);
+      }
+    for (const [code, d] of wanted) {
+      const there = this.markers.get(code);
+      if (there) {
+        d.draw(there.image); // the same ring, so that its arcs can glide
+        continue;
+      }
+      const image = d.draw(null);
+      const node = document.createElement("div");
+      node.className = "donut";
+      node.title = d.name;
+      node.append(image);
+      node.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this.onPick(code);
+      });
+      this.markers.set(code, { marker: new Marker({ element: node, opacityWhenCovered: "0" }).setLngLat(d.at).addTo(this.map), image, name: d.name });
+    }
+  }
+
   /** Strands sit side by side on screen, so their spacing depends on the zoom. */
-  private layLines(): void {
+  private layLines(glide: number): void {
     const degreesPerPixel = (360 * Math.cos((this.map.getCenter().lat * Math.PI) / 180)) / (512 * 2 ** this.map.getZoom());
-    this.strands = strands(this.picture.lines ?? [], this.picture.scale ?? 1, degreesPerPixel);
+    [this.strands, this.widths] = strands(this.picture, degreesPerPixel, this.oldWidths, glide);
+    this.laidAt = this.map.getZoom();
   }
 
   /** Turn the globe so that everything that matters is in view. */
@@ -280,37 +367,43 @@ export class Globe {
     if (!fit?.length) return;
     const lon = fit.map((p) => p[0]);
     const lat = fit.map((p) => p[1]);
-    const small = this.map.getContainer().clientWidth < 760;
-    this.map.fitBounds([[Math.min(...lon), Math.min(...lat)], [Math.max(...lon), Math.max(...lat)]], {
+    const small = innerWidth < 760;
+    const to = this.map.cameraForBounds([[Math.min(...lon), Math.min(...lat)], [Math.max(...lon), Math.max(...lat)]], {
       padding: small ? { top: 30, bottom: 30, left: 40, right: 40 } : { top: 150, bottom: 60, left: 60, right: 60 },
       maxZoom: 5.5,
-      pitch: prices ? 50 : 0,
       bearing: 0,
-      duration: this.still.matches ? 0 : 900,
     });
+    if (!to?.center || to.zoom === undefined) return;
+    // On the globe the answer is a little too close, and it leaves no room for the header.
+    const zoom = to.zoom - (prices ? 0 : 0.2);
+    const { lng, lat: middle } = LngLat.convert(to.center);
+    const up = small || prices ? 0 : (45 * 360 * Math.cos((middle * Math.PI) / 180)) / (512 * 2 ** zoom);
+    this.go({ center: [lng, middle + up], zoom, bearing: 0, pitch: prices ? 50 : 0 }, this.opening ? 3200 : 1500);
+    this.opening = false;
   }
 
   private animate(): void {
     cancelAnimationFrame(this.frame);
-    const moving = this.strands.length > 0 && !this.still.matches;
-    const step = (ms: number) => {
-      this.draw(moving ? ((ms / 1000 / LAP) % 1) * (1 + TAIL) : null);
-      if (moving) this.frame = requestAnimationFrame(step);
+    let last = -1; // how far the glide had come in the frame before
+    const step = (now: number) => {
+      const calm = still();
+      const glide = calm ? 1 : ease((now - this.since) / 1000 / (this.picture.glide ?? GLIDE));
+      const changed = calm ? 1 : ease((now - this.change.since) / 1000 / GLIDE);
+      const traced = calm ? 1 : (now - this.traceFrom) / 1000 / TRACE;
+      if (glide !== last) this.raise(glide);
+      if (glide !== last || Math.abs(this.map.getZoom() - this.laidAt) > 0.01) this.layLines(glide);
+      last = glide;
+      this.draw(calm ? null : Math.max(now - this.epoch, 0) / 1000, glide, changed, traced >= 1 ? 1e6 : ease(traced) * this.furthest);
+      const flowing = this.strands.length > 0 || (this.picture.dots ?? []).some((d) => d.ships);
+      if (!calm && (flowing || glide < 1 || changed < 1)) this.frame = requestAnimationFrame(step);
     };
     step(performance.now());
   }
 
   /** Borders glow by how far the prices on either side lie apart. */
   private glow(): Layer[] {
-    const p = this.picture.prices;
-    if (!p) return [];
-    const gaps = new Map(p.gaps.map((g) => [g.zones.join(), g.gap]));
-    const data = p.shapes.borders.flatMap((b) => {
-      const gap = gaps.get(b.zones.join());
-      if (gap === undefined) return [];
-      const height = Math.max(p.of[b.zones[0]] ?? 0, p.of[b.zones[1]] ?? 0, 0) * RISE + 12000;
-      return b.lines.map((line) => ({ path: line.map(([x, y]) => [x, y, height] as [number, number, number]), gap }));
-    });
+    if (!this.picture.prices) return [];
+    const data = this.borders;
     const strength = (gap: number) => Math.min(gap / 100, 1);
     // A wide faint line under a narrow bright one reads as light.
     return [[9, 70], [2.5, 255]].map(([width, alpha], i) => new PathLayer<(typeof data)[number]>({
@@ -322,57 +415,75 @@ export class Globe {
       widthUnits: "pixels",
       jointRounded: true,
       capRounded: true,
-      updateTriggers: { getPath: data, getColor: data, getWidth: data },
     }));
   }
 
-  /** `time` runs from 0 to 1 + TAIL along every line; null draws the lines standing still. */
-  private draw(time: number | null): void {
-    const dots = this.picture.dots ?? [];
+  /** `time` is in seconds, or null to stand still. `front` is how far the trail has been traced back, in degrees. */
+  private draw(time: number | null, glide: number, changed: number, front: number): void {
+    const reached = (d: Dot) => d.back === undefined || d.back + 0.4 <= front;
+    const dots = (this.picture.dots ?? []).filter(reached);
     const named = dots.filter((d) => d.label);
+    const grown = (d: Dot) => ease((front - (d.back ?? 0)) / 1.5 + (d.back === undefined ? 1 : 0));
     const ink: [number, number, number] = [17, 19, 21];
+    const height = (d: Dot) => (d.zone ? Math.max(this.heights[d.zone] ?? 0, 0) * RISE + 9000 : LIFT);
+    const line = { data: this.strands, getPath: (d: Strand) => d.path, widthUnits: "pixels", jointRounded: true, front } as const;
+    const lit = time === null ? [] : sparks(dots.filter((d) => d.ships).map((d) => ({ at: d.at, radius: d.radius, ships: d.ships! })), time);
     this.overlay.setProps({
       layers: [
         ...(this.picture.under ?? []),
+        ...(this.picture.changes?.layers(changed) ?? []),
         ...this.glow(),
-        new PathLayer<Strand>({
+        new StreamLayer({
+          ...line,
           id: "lines",
-          data: this.strands,
-          getPath: (d) => d.path,
-          getColor: (d) => [...d.color, d.faint ? 60 : time === null ? 235 : 130],
+          getColor: (d) => [...d.color, d.faint ? 60 : time === null ? 235 : 105],
           getWidth: (d) => d.width,
-          widthUnits: "pixels",
-          jointRounded: true,
           updateTriggers: { getColor: time === null },
         }),
-        time !== null && new TripsLayer<Strand>({
-          id: "pulse",
-          data: this.strands,
-          getPath: (d) => d.path,
-          getTimestamps: (d) => d.times,
-          getColor: (d) => (d.faint ? (d.color.map((c) => c * 0.45) as [number, number, number]) : d.color),
-          getWidth: (d) => d.width,
-          widthUnits: "pixels",
-          currentTime: time,
-          trailLength: TAIL,
-          fadeTrail: true,
+        // A soft light under each bright one. Lines with several lanes are bright enough without.
+        time !== null && new StreamLayer({
+          ...line,
+          id: "shine",
+          lights: 2,
+          time,
+          getColor: (d) => [...d.color, d.stream[1] > 1 ? 0 : d.faint ? 25 : 130],
+          getWidth: (d) => d.width + 9,
+        }),
+        time !== null && new StreamLayer({
+          ...line,
+          id: "lights",
+          lights: 1,
+          time,
+          getColor: (d) => [...d.color, d.faint ? 90 : 255],
+          getWidth: (d) => Math.max(d.width, 2.6), // a single light on a thin line has to stay visible
         }),
         new ScatterplotLayer<Dot>({
           id: "dots",
           data: dots.filter((d) => d.radius > 0),
+          updateTriggers: { getRadius: front },
           getPosition: (d) => [...d.at, LIFT],
           getFillColor: (d) => [...rgb(d.color), d.hollow ? 40 : 255],
-          getRadius: (d) => d.radius,
+          getRadius: (d) => d.radius * grown(d),
           radiusUnits: "pixels",
           stroked: true,
           getLineColor: (d) => (d.hollow ? rgb(d.color) : ink),
           getLineWidth: (d) => (d.hollow ? 1.5 : 2),
           lineWidthUnits: "pixels",
         }),
+        new ScatterplotLayer<(typeof lit)[number]>({
+          id: "sparks",
+          data: lit,
+          getPosition: (d) => [...d.at, LIFT],
+          getRadius: 1.6,
+          radiusUnits: "pixels",
+          getPixelOffset: (d) => d.offset,
+          getFillColor: (d) => [...rgb(FLOWS.ships), 255 * d.alpha],
+        }),
         new TextLayer<Dot>({
           id: "names",
-          data: named,
-          getPosition: (d) => [...d.at, d.height ?? LIFT],
+          data: this.sameNames(named),
+          getPosition: (d) => [...d.at, height(d)],
+          updateTriggers: { getPosition: glide },
           getText: (d) => d.label!,
           getSize: 13,
           getColor: [232, 232, 230],
@@ -391,4 +502,11 @@ export class Globe {
       ],
     });
   }
+
+  /** The list from the frame before when nothing was added, because laying out text again is slow. */
+  private sameNames(now: Dot[]): Dot[] {
+    if (now.length !== this.names.length || now.some((d, i) => d !== this.names[i])) this.names = now;
+    return this.names;
+  }
+  private names: Dot[] = [];
 }

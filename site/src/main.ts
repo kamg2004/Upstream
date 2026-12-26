@@ -9,7 +9,9 @@ import { mix } from "./modes/mix";
 import { byName, toCountry, toZone, type Context, type Mode } from "./modes/mode";
 import { origins } from "./modes/origins";
 import { prices } from "./modes/prices";
-import { stopPlaying, transition } from "./modes/transition";
+import { transition } from "./modes/transition";
+import { onStill, pauseMotion, still, systemStill } from "./motion";
+import { play, playButton, stopPlaying } from "./player";
 import { credits, sceneList, sceneStep } from "./pages";
 import { MODES, readView, writeView, type ModeName, type View } from "./state";
 import { button, el } from "./ui";
@@ -46,11 +48,11 @@ const country = byId("country") as HTMLSelectElement;
 const date = byId("date") as HTMLInputElement;
 
 function setMode(mode: ModeName): void {
-  change({ mode, page: null, scene: null, step: 0, camera: null });
+  stopPlaying();
+  change({ mode, year: mode === view.mode ? view.year : null, page: null, scene: null, step: 0, camera: null });
 }
 
 function change(part: Partial<View>): void {
-  if (part.mode && part.mode !== "transition") stopPlaying();
   if (part.mode) lastPlaces = "";
   Object.assign(view, part);
   void draw();
@@ -91,7 +93,7 @@ function setPanel(nodes: Node[], fresh: boolean): void {
   const active = document.activeElement;
   // A slider that is being dragged has to survive, so it moves into the new panel.
   const held = active instanceof HTMLInputElement && active.type === "range" && panel.contains(active) ? active : null;
-  const pressed = active instanceof HTMLButtonElement && panel.contains(active) ? active.textContent : null;
+  const pressed = active instanceof HTMLButtonElement && panel.contains(active) ? active.dataset.keep ?? active.textContent : null;
   const box = document.createElement("div");
   box.append(...nodes);
   for (const d of box.querySelectorAll<HTMLDetailsElement>("details")) d.open = open.has(d.dataset.keep);
@@ -102,7 +104,8 @@ function setPanel(nodes: Node[], fresh: boolean): void {
       // Everything around the slider is renewed; the timeline itself stays in the page.
       const next = twin.closest(".timeline")!;
       old.querySelector("output")!.textContent = next.querySelector("output")!.textContent;
-      old.querySelector("button")!.replaceWith(next.querySelector("button")!);
+      const chips = [...next.querySelectorAll("button")];
+      old.querySelectorAll("button").forEach((b, i) => b.replaceWith(chips[i]));
       while (old.previousSibling) old.previousSibling.remove();
       while (old.nextSibling) old.nextSibling.remove();
       const all = [...box.childNodes];
@@ -115,7 +118,7 @@ function setPanel(nodes: Node[], fresh: boolean): void {
   panel.replaceChildren(...box.childNodes);
   panel.scrollTop = scroll;
   if (pressed) {
-    const again = [...panel.querySelectorAll("button")].find((b) => b.textContent === pressed) ?? (fresh ? panel : null);
+    const again = [...panel.querySelectorAll("button")].find((b) => (b.dataset.keep ?? b.textContent) === pressed) ?? (fresh ? panel : null);
     (again as HTMLElement | null)?.focus({ preventScroll: true });
   }
 }
@@ -140,6 +143,12 @@ function header(places: [string, string][], day: string, hide: boolean): void {
   date.min = all[0] ?? "";
   date.max = all.at(-1) ?? "";
   if (date.value !== day) date.value = day;
+  const twin = daysButton();
+  if (twin.textContent !== byId("play").textContent) {
+    const focused = document.activeElement === byId("play");
+    byId("play").replaceWith(twin);
+    if (focused) twin.focus();
+  }
   (byId("before") as HTMLButtonElement).disabled = !all.some((d) => d < day);
   (byId("after") as HTMLButtonElement).disabled = !all.some((d) => d > day);
 }
@@ -151,12 +160,34 @@ function step(by: 1 | -1): void {
   if (next) change({ date: next });
 }
 
+/** Plays the days one after the other, from the chosen one or from the first. */
+function daysButton(): HTMLButtonElement {
+  const start = () => {
+    const all = daysOf(view.mode);
+    let i = all.indexOf(dayFor(view.mode, view.date));
+    if (i >= all.length - 1) i = -1;
+    play(() => {
+      change({ date: all[++i] });
+      return i < all.length - 1;
+    }, 1600);
+  };
+  return playButton(start, () => change({}), { id: "play", title: "Play the days" });
+}
+
 country.addEventListener("change", () => change({ country: country.value }));
-date.addEventListener("change", () => date.value && change({ date: date.value }));
-byId("before").addEventListener("click", () => step(-1));
-byId("after").addEventListener("click", () => step(1));
+date.addEventListener("change", () => { stopPlaying(); if (date.value) change({ date: date.value }); });
+byId("before").addEventListener("click", () => { stopPlaying(); step(-1); });
+byId("after").addEventListener("click", () => { stopPlaying(); step(1); });
 byId("scenes").addEventListener("click", () => { stopPlaying(); change({ page: "scenes", scene: null }); });
 byId("credits").addEventListener("click", () => { stopPlaying(); change({ page: "credits", scene: null }); });
+const motion = byId("motion");
+const sayMotion = () => {
+  motion.hidden = systemStill(); // the system's own setting wins
+  motion.textContent = still() ? "Resume motion" : "Pause motion";
+};
+motion.addEventListener("click", () => pauseMotion(!still()));
+onStill(sayMotion);
+sayMotion();
 addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).matches?.("input:not([type=range]), select")) return;
   const mode = MODES[Number(e.key) - 1];

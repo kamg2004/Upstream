@@ -3,7 +3,7 @@ import { PathStyleExtension } from "@deck.gl/extensions";
 import { FLOWS } from "../colours";
 import { load, loadGas, type At, type Flow, type Pipeline, type PowerDay, type Ships } from "../data";
 import { ageNotes, column, el, longDate, num, sourced, sourceLine, table, type Bar } from "../ui";
-import { gasPlaces } from "./origins";
+import { gasPlaces, lightNote } from "./origins";
 import { toCountry, type Mode } from "./mode";
 
 export const flows: Mode = async ({ view, date, status, sources }) => {
@@ -18,7 +18,7 @@ export const flows: Mode = async ({ view, date, status, sources }) => {
   const code = country === "LU" ? "BE" : country; // one gas zone
   const name = places.find(([c]) => c === country)?.[1] ?? "This country";
   const touches = (f: Flow, c: string) => f.codes.includes(c);
-  const line = (f: Flow, color: string, c: string) => ({ path: f.path, parts: [{ color, volume: f.gwh }], faint: !touches(f, c) });
+  const line = (f: Flow, color: string, c: string) => ({ key: `${color} ${f.codes.join(">")}`, path: f.path, parts: [{ color, volume: f.gwh }], faint: !touches(f, c) });
   const lines = [...(gas?.flows ?? []).map((f) => line(f, FLOWS.gas, code)), ...(power?.borders ?? []).map((f) => line(f, FLOWS.power, country))];
   const around = lines.filter((l) => !l.faint).flatMap((l) => l.path);
 
@@ -31,6 +31,7 @@ export const flows: Mode = async ({ view, date, status, sources }) => {
     open: new Set(places.map(([c]) => c)),
     lines,
     scale: 0.012,
+    light: LIGHT,
     under: [
       new PathLayer<At[]>({ id: "pipes", data: paths(false), getPath: (d) => d, getColor: [92, 97, 101, 130], getWidth: 1, widthUnits: "pixels" }),
       new PathLayer<At[], { getDashArray: [number, number]; dashJustified: boolean }>({
@@ -39,7 +40,7 @@ export const flows: Mode = async ({ view, date, status, sources }) => {
       }),
     ],
     dots: (ships?.places ?? []).map((p) => ({
-      at: p.at, color: FLOWS.ships, radius: 3 + 15 * Math.sqrt(p.ships / busiest), hollow: true, label: `${p.name}: ${num(p.ships, p.ships < 10 ? 1 : 0)} a day`,
+      at: p.at, color: FLOWS.ships, radius: 3 + 15 * Math.sqrt(p.ships / busiest), hollow: true, ships: p.ships, label: `${p.name}: ${num(p.ships, p.ships < 10 ? 1 : 0)} a day`,
     })),
   };
 
@@ -65,6 +66,7 @@ export const flows: Mode = async ({ view, date, status, sources }) => {
     block("Electricity", FLOWS.power, power, power?.borders, country,
       power ? "No data yet. Power flows are connected for Belgium's own borders. The rest of Europe needs ENTSO-E's data." : "no data for this day yet"),
     el("p", { class: "note" }, "On the globe, gas and electricity share one scale: the width is the energy that crossed. Each circle is a chokepoint, larger when more ships pass. The thin grey lines are the gas pipelines themselves, dashed where only a rough route is known."),
+    lightNote(LIGHT, "At a chokepoint, each spark is one ship passing. Which way it sailed isn't in the data."),
     ships ? el("section", {},
       el("h3", { class: "big" }, "Ships through chokepoints"),
       el("p", { class: "note" }, `Ships per day, averaged over the week to ${longDate(ships.until)}. Ships sailing dark are missing, because the count relies on their transponders.`),
@@ -76,6 +78,8 @@ export const flows: Mode = async ({ view, date, status, sources }) => {
   ];
   return { picture, places, panel: panel.filter((p): p is HTMLElement => p !== "") };
 };
+
+const LIGHT = 5; // GWh per light on the lines
 
 /** The straits that matter most for Europe's energy, by name, so that a quiet Hormuz stays in view. */
 const FOR_EUROPE = ["Strait of Hormuz", "Suez Canal", "Bab el-Mandeb Strait", "Bosporus Strait", "Gibraltar Strait", "Dover Strait", "Oresund Strait", "Cape of Good Hope"];

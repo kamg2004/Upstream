@@ -28,3 +28,9 @@ A public globe that traces Europe's energy back to where it was produced. The fu
 - Tests: `python -m pytest`
 - Site: `cd site && npm install && npm run dev`
 - Production build: `cd site && npm run build`
+
+## Motion
+
+- `site/src/motion.ts` defines what moves. A light on a line is a fixed amount of energy, and a day passes in 12 seconds, so counting lights gives the day's volume. Speed is the same everywhere, because it isn't in the data.
+- Nothing may move that isn't in the data. If the data lacks something a viewer could read into the motion, such as the direction of ships, the panel says so.
+- `still()` covers both the system's setting and the "Pause motion" button. Every new animation has to obey it.
