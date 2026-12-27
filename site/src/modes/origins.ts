@@ -1,6 +1,7 @@
 import { GROUPS } from "../colours";
-import { load, loadGas, type GasDay, type Row, type Suppliers, type Tanks, type TrailEnd, type Zone } from "../data";
+import { load, loadGas, loadWorld, type At, type GasDay, type Row, type Suppliers, type Tanks, type TrailEnd, type Zone } from "../data";
 import type { Dot, Picture } from "../map";
+import { DAY, distances, perLight } from "../motion";
 import { ageNotes, bars, column, el, longDate, num, pct, sourced, sourceLine, stack, table, type Bar } from "../ui";
 import { byName, toCountry, type Mode } from "./mode";
 
@@ -14,10 +15,16 @@ function named(ends: TrailEnd[]): Set<TrailEnd> {
   return new Set(out);
 }
 
-export function trailPicture(country: string, zone: Zone | null, open: Set<string>): Picture {
+export function trailPicture(country: string, home: string, zone: Zone | null, open: Set<string>): Picture {
   const inflow = Math.max(zone?.inflow.gwh ?? 1, 1);
   const ends = zone?.trail.ends ?? [];
   const names = named(ends);
+  const legs = zone?.trail.legs ?? [];
+  const far = distances(legs, home);
+  // Every end lies at a landing point or in a country, so the trail reaches it with the nearest of those.
+  const places = legs.flatMap((l) => [{ at: l.path[0], back: far.get(l.from) ?? 0 }, { at: l.path.at(-1)!, back: far.get(l.to) ?? 0 }]);
+  const gap = (a: At, b: At) => Math.hypot((a[0] - b[0]) * 0.6, a[1] - b[1]);
+  const back = (at: At) => (places.length ? places.reduce((best, p) => (gap(p.at, at) < gap(best.at, at) ? p : best)).back : 0);
   const dots: Dot[] = ends.map((e) => ({
     at: e.at,
     color: GROUPS[e.group].color,
@@ -26,6 +33,7 @@ export function trailPicture(country: string, zone: Zone | null, open: Set<strin
     // Storage and fields share a country's centre, so one name goes above and one below.
     anchor: e.group === "storage" ? "end" : e.group === "fields" ? "start" : "middle",
     below: e.group === "fields",
+    back: back(e.at),
   }));
   return {
     frame: `origins ${country}`,
@@ -33,7 +41,11 @@ export function trailPicture(country: string, zone: Zone | null, open: Set<strin
     chosen: country,
     open,
     scale: 14 / inflow,
-    lines: zone?.trail.legs.map((l) => ({
+    light: perLight(inflow),
+    trace: true,
+    lines: legs.map((l) => ({
+      key: `${l.from}>${l.to}`,
+      back: far.get(l.to) ?? 0,
       path: l.path,
       parts: Object.entries(l.by).map(([g, volume]) => ({ color: GROUPS[g as keyof typeof GROUPS].color, volume })),
     })),
@@ -46,14 +58,14 @@ export const gasPlaces = (day: GasDay | null): [string, string][] =>
   day ? [...Object.entries(day.zones).map(([c, z]): [string, string] => [c, z.name]), ...(day.aliases.LU ? [["LU", "Luxembourg"] as [string, string]] : [])].sort(byName) : [];
 
 export const origins: Mode = async ({ view, date, status, sources }) => {
-  const [day, tanks] = await Promise.all([date ? loadGas(date) : null, date ? load<Tanks>(`tanks/${date}.json`) : null]);
+  const [world, day, tanks] = await Promise.all([loadWorld(), date ? loadGas(date) : null, date ? load<Tanks>(`tanks/${date}.json`) : null]);
   const country = toCountry(view.country);
   const places = gasPlaces(day);
-  const name = places.find(([c]) => c === country)?.[1] ?? "This country";
+  const name = places.find(([c]) => c === country)?.[1] ?? world.countries[country]?.name ?? "This country";
   const zone = day?.zones[day.aliases[country] ?? country] ?? null;
-  const picture = trailPicture(country, zone, new Set(places.map(([c]) => c)));
+  const picture = trailPicture(country, day?.aliases[country] ?? country, zone, new Set(places.map(([c]) => c)));
   const notes = ageNotes(status, sources, ["gas"]);
-  if (!day || !zone) return { picture, places, panel: [el("h2", {}, name), el("p", { class: "empty" }, "No data"), ...notes] };
+  if (!day || !zone) return { picture, places, panel: [el("h2", {}, name), el("p", { class: "empty" }, "No data"), el("p", { class: "note" }, "The daily gas trace covers the countries in ENTSOG's feed, all in or next to Europe. Flows, Mix and Transition cover the rest of the world."), ...notes] };
 
   const value = (r: Row, text: string, unit: string, what: string) => sourced(day.provenance[r.prov], text, unit, `${what}: ${r.label}`);
   const bar = (r: Row, what: string, share: boolean): Bar => ({
@@ -78,6 +90,7 @@ export const origins: Mode = async ({ view, date, status, sources }) => {
       column("Traced back to", "%", zone.origins.map((r) => bar(r, "Traced back to", true))),
       column("Entered through", "GWh", zone.entries.map((r) => bar(r, "Entered through", false))),
       column("Went to", "GWh", zone.exits.map((r) => bar(r, "Went to", false)))),
+    lightNote(perLight(Math.max(zone.inflow.gwh, 1)), "The trail runs back from the country you chose, and the lights on it run forward with the gas."),
     sourceLine(day.provenance.origins),
     lng ? suppliers(day, lng.suppliers!) : "",
     own ? levels(tanks!, own) : el("section", {}, el("h3", {}, "Storage and LNG tanks"), el("p", { class: "none" }, "no data")),
@@ -88,6 +101,10 @@ export const origins: Mode = async ({ view, date, status, sources }) => {
   ];
   return { picture, places, panel: panel.filter((p): p is HTMLElement => p !== "") };
 };
+
+/** Says what the moving lights stand for. Hidden while motion is off. */
+export const lightNote = (gwh: number, more: string) => el("p", { class: "note moving" },
+  `On the globe, each light is ${gwh} GWh and a day passes in ${DAY} seconds, so busier lines carry more lights. All lights move equally fast, because the real speed isn't in the data. ${more}`);
 
 function suppliers(day: GasDay, s: Suppliers): HTMLElement {
   const p = day.provenance[s.prov];

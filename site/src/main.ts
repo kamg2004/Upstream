@@ -2,14 +2,16 @@ import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-sans/600.css";
 import "./style.css";
-import { load, type Index, type Scene, type Sources, type Status } from "./data";
+import { load, loadWorld, type Index, type Scene, type Sources, type Status } from "./data";
 import { Globe } from "./map";
 import { flows } from "./modes/flows";
 import { mix } from "./modes/mix";
 import { byName, toCountry, toZone, type Context, type Mode } from "./modes/mode";
 import { origins } from "./modes/origins";
 import { prices } from "./modes/prices";
-import { stopPlaying, transition } from "./modes/transition";
+import { transition } from "./modes/transition";
+import { onStill, pauseMotion, still, systemStill } from "./motion";
+import { play, playButton, stopPlaying } from "./player";
 import { credits, sceneList, sceneStep } from "./pages";
 import { MODES, readView, writeView, type ModeName, type View } from "./state";
 import { button, el } from "./ui";
@@ -18,15 +20,15 @@ const LABELS: Record<ModeName, string> = { origins: "Origins", flows: "Flows", p
 const DRAW: Record<ModeName, Mode> = { origins, flows, prices, mix, transition };
 const SUBJECT: Record<ModeName, string> = {
   origins: "Where Europe's gas was really produced",
-  flows: "Gas, electricity and ships on the move",
+  flows: "Gas, electricity, oil, coal and ships on the move",
   prices: "What power costs for the day ahead",
-  mix: "What each country runs on",
-  transition: "Power plants opening and closing since 1950",
+  mix: "What every country runs on",
+  transition: "Power plants opening and closing worldwide since 1950",
 };
 
 const byId = (id: string) => document.getElementById(id)!;
-const [index, status, sources, scenes] = await Promise.all([
-  load<Index>("index.json"), load<Status>("status.json"), load<Sources>("sources.json"), load<{ scenes: Scene[] }>("scenes.json"),
+const [index, status, sources, scenes, world] = await Promise.all([
+  load<Index>("index.json"), load<Status>("status.json"), load<Sources>("sources.json"), load<{ scenes: Scene[] }>("scenes.json"), loadWorld(),
 ]);
 const days = index ?? { updated: "", gas: [], prices: [], power: [], tanks: [] };
 const view: View = readView();
@@ -46,11 +48,13 @@ const country = byId("country") as HTMLSelectElement;
 const date = byId("date") as HTMLInputElement;
 
 function setMode(mode: ModeName): void {
-  change({ mode, page: null, scene: null, step: 0, camera: null });
+  stopPlaying();
+  // These two have no totals for the world or its parts.
+  if ((mode === "origins" || mode === "prices") && view.country in world.regions) view.country = "BE";
+  change({ mode, year: mode === view.mode ? view.year : null, page: null, scene: null, step: 0, camera: null });
 }
 
 function change(part: Partial<View>): void {
-  if (part.mode && part.mode !== "transition") stopPlaying();
   if (part.mode) lastPlaces = "";
   Object.assign(view, part);
   void draw();
@@ -64,7 +68,7 @@ async function draw(): Promise<void> {
   const scene = scenes?.scenes.find((s) => s.id === view.scene);
   view.step = scene ? Math.min(view.step, scene.steps.length - 1) : 0;
   const step = scene?.steps[view.step];
-  if (step) Object.assign(view, { mode: step.view.mode, country: step.view.country ?? view.country, date: step.view.date ?? "", quarter: null });
+  if (step) Object.assign(view, { mode: step.view.mode, country: step.view.country ?? view.country, date: step.view.date ?? "", quarter: null, goods: null, year: null });
   writeView(view);
 
   const context: Context = { view, date: dayFor(view.mode, view.date), index: days, status, sources, change };
@@ -79,7 +83,7 @@ async function draw(): Promise<void> {
   const what = `${view.page}/${view.scene}/${view.step}/${view.mode}/${view.country}`;
   setPanel(panel, what !== shown);
   shown = what;
-  header(drawn.places, context.date, !!step || !!view.page);
+  header(drawn.places, context.date, !!step || !!view.page, drawn.yearly ?? false);
   await globe?.show(drawn.picture, step?.view.camera);
 }
 
@@ -91,7 +95,7 @@ function setPanel(nodes: Node[], fresh: boolean): void {
   const active = document.activeElement;
   // A slider that is being dragged has to survive, so it moves into the new panel.
   const held = active instanceof HTMLInputElement && active.type === "range" && panel.contains(active) ? active : null;
-  const pressed = active instanceof HTMLButtonElement && panel.contains(active) ? active.textContent : null;
+  const pressed = active instanceof HTMLButtonElement && panel.contains(active) ? active.dataset.keep ?? active.textContent : null;
   const box = document.createElement("div");
   box.append(...nodes);
   for (const d of box.querySelectorAll<HTMLDetailsElement>("details")) d.open = open.has(d.dataset.keep);
@@ -102,7 +106,8 @@ function setPanel(nodes: Node[], fresh: boolean): void {
       // Everything around the slider is renewed; the timeline itself stays in the page.
       const next = twin.closest(".timeline")!;
       old.querySelector("output")!.textContent = next.querySelector("output")!.textContent;
-      old.querySelector("button")!.replaceWith(next.querySelector("button")!);
+      const chips = [...next.querySelectorAll("button")];
+      old.querySelectorAll("button").forEach((b, i) => b.replaceWith(chips[i]));
       while (old.previousSibling) old.previousSibling.remove();
       while (old.nextSibling) old.nextSibling.remove();
       const all = [...box.childNodes];
@@ -115,12 +120,12 @@ function setPanel(nodes: Node[], fresh: boolean): void {
   panel.replaceChildren(...box.childNodes);
   panel.scrollTop = scroll;
   if (pressed) {
-    const again = [...panel.querySelectorAll("button")].find((b) => b.textContent === pressed) ?? (fresh ? panel : null);
+    const again = [...panel.querySelectorAll("button")].find((b) => (b.dataset.keep ?? b.textContent) === pressed) ?? (fresh ? panel : null);
     (again as HTMLElement | null)?.focus({ preventScroll: true });
   }
 }
 
-function header(places: [string, string][], day: string, hide: boolean): void {
+function header(places: [string, string][], day: string, hide: boolean, yearly: boolean): void {
   for (const b of tabs.querySelectorAll("button")) b.setAttribute("aria-pressed", String(!hide && b.dataset.mode === view.mode));
   byId("scenes").setAttribute("aria-pressed", String(view.page === "scenes" || !!view.scene));
   byId("credits").setAttribute("aria-pressed", String(view.page === "credits"));
@@ -129,17 +134,29 @@ function header(places: [string, string][], day: string, hide: boolean): void {
   document.title = `${LABELS[view.mode]} – Upstream`;
 
   const code = view.mode === "prices" ? toZone(view.country) : toCountry(view.country);
-  const options = places.some(([c]) => c === code) ? places : [...places, [code, code === "all" ? "Choose a country" : code] as [string, string]].sort(byName);
+  const named = world.countries[code]?.name ?? "Choose a country";
+  const options = places.some(([c]) => c === code) ? places : [...places, [code, named] as [string, string]].sort(byName);
   const now = options.map(([c, n]) => c + n).join();
-  if (now !== lastPlaces) country.replaceChildren(...options.map(([c, n]) => el("option", { value: c }, n)));
+  if (now !== lastPlaces) {
+    const option = ([c, n]: [string, string]) => el("option", { value: c }, n);
+    const regions = options.filter(([c]) => c in world.regions);
+    const rest = options.filter(([c]) => !(c in world.regions));
+    country.replaceChildren(...(regions.length ? [el("optgroup", { label: "Parts of the world" }, ...regions.map(option)), el("optgroup", { label: "Countries" }, ...rest.map(option))] : options.map(option)));
+  }
   lastPlaces = now;
   country.value = code;
 
   const all = daysOf(view.mode);
-  byId("day").hidden = !all.length;
+  byId("day").hidden = !all.length || yearly;
   date.min = all[0] ?? "";
   date.max = all.at(-1) ?? "";
   if (date.value !== day) date.value = day;
+  const twin = daysButton();
+  if (twin.textContent !== byId("play").textContent) {
+    const focused = document.activeElement === byId("play");
+    byId("play").replaceWith(twin);
+    if (focused) twin.focus();
+  }
   (byId("before") as HTMLButtonElement).disabled = !all.some((d) => d < day);
   (byId("after") as HTMLButtonElement).disabled = !all.some((d) => d > day);
 }
@@ -151,12 +168,34 @@ function step(by: 1 | -1): void {
   if (next) change({ date: next });
 }
 
+/** Plays the days one after the other, from the chosen one or from the first. */
+function daysButton(): HTMLButtonElement {
+  const start = () => {
+    const all = daysOf(view.mode);
+    let i = all.indexOf(dayFor(view.mode, view.date));
+    if (i >= all.length - 1) i = -1;
+    play(() => {
+      change({ date: all[++i] });
+      return i < all.length - 1;
+    }, 1600);
+  };
+  return playButton(start, () => change({}), { id: "play", title: "Play the days" });
+}
+
 country.addEventListener("change", () => change({ country: country.value }));
-date.addEventListener("change", () => date.value && change({ date: date.value }));
-byId("before").addEventListener("click", () => step(-1));
-byId("after").addEventListener("click", () => step(1));
+date.addEventListener("change", () => { stopPlaying(); if (date.value) change({ date: date.value }); });
+byId("before").addEventListener("click", () => { stopPlaying(); step(-1); });
+byId("after").addEventListener("click", () => { stopPlaying(); step(1); });
 byId("scenes").addEventListener("click", () => { stopPlaying(); change({ page: "scenes", scene: null }); });
 byId("credits").addEventListener("click", () => { stopPlaying(); change({ page: "credits", scene: null }); });
+const motion = byId("motion");
+const sayMotion = () => {
+  motion.hidden = systemStill(); // the system's own setting wins
+  motion.textContent = still() ? "Resume motion" : "Pause motion";
+};
+motion.addEventListener("click", () => pauseMotion(!still()));
+onStill(sayMotion);
+sayMotion();
 addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).matches?.("input:not([type=range]), select")) return;
   const mode = MODES[Number(e.key) - 1];

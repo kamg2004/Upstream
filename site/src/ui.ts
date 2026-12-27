@@ -160,12 +160,12 @@ export interface ChartOptions {
 /** Lines, or areas on top of each other, with a readout that follows the pointer. */
 export function chart(o: ChartOptions): HTMLElement {
   const width = Math.max(280, Math.min(544, (document.getElementById("panel")?.clientWidth ?? 600) - 56));
-  const [height, left, right, top, bottom] = [190, 40, 8, 12, 22];
-  const n = o.steps.length;
+    const n = o.steps.length;
   const sums = o.steps.map((_, i) => o.series.reduce((s, r) => s + Math.max(r.values[i] ?? 0, 0), 0));
   const all = o.stacked ? sums : o.series.flatMap((s) => s.values.filter((v): v is number => v !== null));
   const ticks = niceTicks(Math.min(0, ...all), Math.max(...all, 1e-9));
   const [low, high] = [ticks[0], ticks[ticks.length - 1]];
+  const [height, left, right, top, bottom] = [190, high >= 10_000 ? 52 : 40, 8, 12, 22];
   const x = (i: number) => left + ((width - left - right) * i) / Math.max(n - 1, 1);
   const y = (v: number) => top + (height - top - bottom) * (1 - (v - low) / (high - low));
   const image = svg("svg", { width, height, viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": `${o.title}, ${o.unit}, ${o.steps[0]} to ${o.steps[n - 1]}. The table below holds the numbers.` });

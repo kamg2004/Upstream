@@ -1,6 +1,6 @@
 # Upstream
 
-A public globe that traces Europe's energy back to where it was produced. The full brief is `BRIEF.md`; read it before starting a step.
+A public globe that traces Europe's energy back to where it was produced, and shows the trade, energy mix and power plants of the whole world. The full brief is `BRIEF.md`; read it before starting a step.
 
 ## Rules for every session
 
@@ -22,9 +22,24 @@ A public globe that traces Europe's energy back to where it was produced. The fu
 - Scenes: every number in the text is a `{placeholder}` with a source. A test checks it.
 - A new job in `pipeline/run.py` names its sources and files, so that the publish switch and the "keep the last good data" rule cover it.
 
+## The whole world
+
+On 26 December 2026 Kamil chose to go beyond Europe, which replaces "leave out other continents" in the brief. Plants, energy mix and yearly trade are worldwide; the daily gas trace, power flows and prices stay European.
+
+- Country codes, names and regions live in `pipeline/countries.json`. The code `all` means Europe, because old links use it.
+- Mix: Eurostat where a country reports to it, the EIA everywhere else. The EIA leaves out wood burned in homes, so never mix the two in one series.
+- Trade (`pipeline/baci.py`) is in tonnes. Pipeline gas and electricity are left out on purpose: BACI's tonnes for them are wrong or missing. Tonnes that don't fit the price are worked out from the value and marked "calculated".
+- The EIA's server refuses our usual User-Agent and accepts Python's own.
+
 ## Commands
 
 - Refresh the data: `python pipeline/run.py [jobs]`
 - Tests: `python -m pytest`
 - Site: `cd site && npm install && npm run dev`
 - Production build: `cd site && npm run build`
+
+## Motion
+
+- `site/src/motion.ts` defines what moves. A light on a line is a fixed amount of energy, and a day passes in 12 seconds, so counting lights gives the day's volume. In the yearly trade a light is a fixed number of tonnes and the 12 seconds are the year. Speed is the same everywhere, because it isn't in the data.
+- Nothing may move that isn't in the data. If the data lacks something a viewer could read into the motion, such as the direction of ships, the panel says so.
+- `still()` covers both the system's setting and the "Pause motion" button. Every new animation has to obey it.

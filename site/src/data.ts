@@ -17,6 +17,12 @@ export interface Index { updated: string; gas: string[]; prices: string[]; power
 export type Status = Record<string, { source: string; ok?: boolean; off?: boolean; checked?: string; good?: string | null; until?: string | null }>;
 export type Sources = Record<string, { name: string; link: string; licence: string; credit: string; how_often: string }>;
 
+/** Every country, and the parts of the world that have totals of their own. */
+export interface World {
+  regions: Record<string, string>;
+  countries: Record<string, { number: string | null; name: string; region: string; at: At | null }>;
+}
+
 export interface Suppliers { rows: { label: string; share: number }[]; months: string[]; doubtful: string[]; prov: string }
 /** A row of a panel column. `prov` is a key of Day.provenance. */
 export interface Row { label: string; group?: Group; gwh: number; share: number; prov: string; detail?: string; suppliers?: Suppliers }
@@ -99,6 +105,30 @@ export type MixCountry = Record<Form | "total", (number | null)[]> & {
 };
 export interface Mix { years: number[]; forms: Form[]; provenance: Provenances; countries: Record<string, MixCountry> }
 
+/** The rest of the world, and Europe as the same source sees it. Works like Mix. */
+export interface WorldMix extends Mix {
+  /** Countries that stopped reporting to Eurostat, so that this source is the newer one. */
+  replaces: string[];
+  /** Million tonnes of coal, per year of `years`. */
+  coalTrade: Record<string, Record<"in" | "out", (number | null)[]>>;
+}
+
+export type Goods = "oil" | "lng" | "coal";
+export interface TradeYear {
+  year: number;
+  provenance: Provenances;
+  goods: Record<Goods, {
+    total: number;
+    /** How many of the largest flows the whole globe shows, and their share of the total. */
+    drawn: number;
+    drawnShare: number;
+    /** From, to, million tonnes, and 1 when the tonnes were worked out from the value. */
+    flows: [string, string, number, 0 | 1][];
+    places: Record<string, { in: number; out: number; inRest: number; outRest: number }>;
+  }>;
+}
+export interface TradeTotals { years: number[]; provenance: Provenance; goods: Record<Goods, Record<string, { in: number[]; out: number[] }>> }
+
 export interface Plants {
   forms: Form[];
   countries: string[];
@@ -115,9 +145,9 @@ export interface Plants {
 export interface Capacity {
   years: number[];
   forms: Form[];
-  names: Record<string, string>;
   provenance: Provenance;
-  places: Record<string, { gw: Record<Form, number[]>; total: number[]; opened: number[]; closed: number[]; noStart: number; noEnd: number }>;
+  /** Forms that a place never had are left out. */
+  places: Record<string, { gw: Partial<Record<Form, number[]>>; total: number[]; opened: number[]; closed: number[]; noStart: number; noEnd: number }>;
 }
 
 export interface Pipeline { name: string; sketch: boolean; lines: At[][] }
@@ -147,4 +177,5 @@ export function load<T>(path: string): Promise<T | null> {
   return answer as Promise<T | null>;
 }
 
+export const loadWorld = async (): Promise<World> => (await load<World>("countries.json")) ?? { regions: {}, countries: {} };
 export const loadGas = (date: string) => load<GasDay>(`origins/${date}.json`);

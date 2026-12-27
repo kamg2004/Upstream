@@ -50,9 +50,12 @@ h3.big { font-size: 18px; font-weight: 600; color: var(--ink); justify-content: 
 .note + .column, .note + .columns { margin-top: 14px; }
 .timeline { display: grid; grid-template-columns: auto 1fr 3.2em; align-items: center; gap: 12px; margin-top: 16px; font-variant-numeric: tabular-nums; }
 input[type="range"] { width: 100%; min-height: 32px; accent-color: #cfd3d6; }
+.timeline.four { grid-template-columns: auto auto 1fr 3.2em; }
 .chip { min-height: 32px; padding: 4px 12px; border: 1px solid #42474b; border-radius: 4px; }
 .chip:hover { border-color: var(--soft); }
 .chip[aria-pressed="true"], .chip.main { background: #33383c; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; font-size: 14px; }
+.traded { margin-top: 24px; }
 .steps { display: flex; gap: 8px; margin-top: 20px; }
 .story { margin-top: 14px; max-width: 46ch; font-size: 19px; line-height: 1.5; }
 .card { display: grid; gap: 4px; width: 100%; margin-top: 14px; padding: 14px 16px; text-align: left; background: #202326; border-radius: 6px; }
@@ -76,7 +79,12 @@ figcaption { display: flex; justify-content: space-between; font-size: 13px; fon
 .tip[hidden] { display: none; }
 .tip b { font-weight: 500; font-variant-numeric: tabular-nums; }
 .donut { cursor: pointer; }
-.donut svg { display: block; }
+.donut svg { display: block; transition: width 0.55s, height 0.55s; }
+.donut .arc { transition: stroke-dasharray 0.55s, stroke-dashoffset 0.55s; }
+.still .donut * { transition: none !important; }
+.still .moving { display: none; }
+#play { margin-left: 8px; }
+#motion[hidden] { display: none; }
 
 .num { padding: 0; font-weight: 500; font-variant-numeric: tabular-nums; text-decoration: underline dotted #6b6f72; text-underline-offset: 3px; }
 .num:hover { text-decoration: underline solid; }
