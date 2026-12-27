@@ -1,6 +1,7 @@
 """When a source is down, its last good data stays and every other source goes on."""
 
 import json
+from datetime import datetime, timezone
 
 import pytest
 
@@ -56,3 +57,13 @@ def test_a_switched_off_source_leaves_the_site(out, monkeypatch):
     assert "smard" not in json.loads((out / "sources.json").read_text())
     assert json.loads((out / "index.json").read_text())["prices"] == []
     assert list(out.glob("origins/*.json"))
+
+
+def test_a_late_run_catches_up():
+    now = datetime(2026, 12, 27, 8, 30, tzinfo=timezone.utc)
+    checked = lambda hour: {"checked": f"2026-12-27T{hour:02d}:00:00+00:00", "until": "2026-12-25"}  # noqa: E731
+    status = {name: checked(5) for name in run.JOBS}
+    assert run.due(status, now) == ["gas", "tanks", "prices", "power", "scenes"]
+    status["gas"]["until"] = "2026-12-26"
+    assert run.due(status, now) == ["prices", "power"]
+    assert run.due({}, now) == list(run.JOBS)

@@ -1,10 +1,9 @@
 name: Update the data
 
-# Prices and power every hour, everything twice a day. GitHub's clock is UTC.
+# Every run fetches what is due: prices and power every hour, the rest twice a day.
 on:
   schedule:
     - cron: "17 * * * *"
-    - cron: "43 5,16 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -42,8 +41,7 @@ jobs:
         env:
           GIE_API_KEY: ${{ secrets.GIE_API_KEY }}
           ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
-          JOBS: ${{ github.event.schedule == '17 * * * *' && 'prices power' || '' }}
-        run: python pipeline/run.py $JOBS
+        run: python pipeline/run.py ${{ github.event_name == 'schedule' && '--due' || '' }}
 
       - name: Keep the data
         run: |
@@ -55,7 +53,6 @@ jobs:
           rm -rf .git
 
       - name: Keep the raw answers
-        if: github.event.schedule != '17 * * * *'
         uses: actions/upload-artifact@v4
         with: { name: raw, path: data/raw/live, if-no-files-found: ignore, retention-days: 14 }
 

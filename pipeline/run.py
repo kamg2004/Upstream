@@ -213,6 +213,24 @@ JOBS: dict[str, tuple[list[str], Callable[[str | None], str], list[str]]] = {
 }
 
 
+HOURLY = {"prices", "power"}
+
+
+def due(status: dict, now: datetime) -> list[str]:
+    """The jobs whose turn it is. GitHub often starts scheduled runs late or not
+    at all, so what to fetch follows from the age of the data, not from the clock."""
+    yesterday = (now.date() - timedelta(days=1)).isoformat()
+    out = []
+    for name in JOBS:
+        last = status.get(name, {}).get("checked")
+        hours = (now - datetime.fromisoformat(last)).total_seconds() / 3600 if last else 1e9
+        # Yesterday's gas arrives in the morning, so keep looking until it is there.
+        waiting = name in ("gas", "tanks", "scenes") and (status.get("gas", {}).get("until") or "") < yesterday
+        if hours >= (0.5 if name in HOURLY else 2 if waiting else 11):
+            out.append(name)
+    return out
+
+
 def take_down(patterns: list[str]) -> None:
     for pattern in patterns:
         for path in OUT.glob(pattern):
@@ -267,9 +285,10 @@ if __name__ == "__main__":
     ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ask.add_argument("jobs", nargs="*", help=f"any of: {', '.join(JOBS)}")
     ask.add_argument("--since", help="also fetch older days, from this date on")
+    ask.add_argument("--due", action="store_true", help="only the jobs whose turn it is")
     given = ask.parse_args()
     if unknown := set(given.jobs) - set(JOBS):
         ask.error(f"unknown job: {', '.join(unknown)}")
-    chosen = given.jobs or list(JOBS)
+    chosen = due(read("status.json") or {}, datetime.now(timezone.utc)) if given.due else given.jobs or list(JOBS)
     # A source that is down is normal and shows on the site. Only a run without any success is an error.
-    sys.exit(1 if run(chosen, given.since) == len(chosen) else 0)
+    sys.exit(1 if run(chosen, given.since) == len(chosen) > 0 else 0)
