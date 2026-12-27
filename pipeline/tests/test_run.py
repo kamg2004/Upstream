@@ -67,3 +67,11 @@ def test_a_late_run_catches_up():
     status["gas"]["until"] = "2026-12-26"
     assert run.due(status, now) == ["prices", "power"]
     assert run.due({}, now) == list(run.JOBS)
+
+
+def test_a_yearly_source_is_asked_weekly_and_sooner_after_a_failure():
+    now = run.datetime(2026, 12, 27, 12, tzinfo=run.timezone.utc)
+    two_days_ago = {"checked": "2026-12-25T12:00:00+00:00", "ok": True}
+    assert "world-mix" not in run.due({"world-mix": two_days_ago}, now)
+    assert "world-mix" in run.due({"world-mix": two_days_ago | {"ok": False}}, now)
+    assert "world-mix" in run.due({"world-mix": two_days_ago | {"checked": "2026-12-20T12:00:00+00:00"}}, now)

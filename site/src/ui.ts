@@ -70,6 +70,7 @@ export function sourceLine(...from: (Provenance | null | undefined)[]): HTMLElem
   return line;
 }
 
+const WEEKLY = ["world-mix"]; // fetched once a week, because the figures are yearly
 /** Says so when a source stopped answering, or when nothing was fetched for days. */
 export function ageNotes(status: Status | null, sources: Sources | null, jobs: string[]): HTMLElement[] {
   const out: HTMLElement[] = [];
@@ -79,7 +80,7 @@ export function ageNotes(status: Status | null, sources: Sources | null, jobs: s
     const name = sources?.[s.source]?.name ?? s.source;
     const hours = s.good ? (Date.now() - Date.parse(s.good)) / 3.6e6 : null;
     if (s.off) out.push(el("p", { class: "note" }, `This source is switched off for now: ${s.source}.`));
-    else if (!s.ok || hours === null || hours > 36)
+    else if (!s.ok || hours === null || hours > (WEEKLY.includes(job) ? 24 * 9 : 36))
       out.push(el("p", { class: "warn" }, hours === null ? `${name} hasn't answered yet.` : `${name} couldn't be refreshed. These figures were fetched ${age(hours)} ago.`));
   }
   return out;

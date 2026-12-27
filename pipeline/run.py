@@ -38,7 +38,6 @@ from publish import OUT, write
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
 REVISED = 7  # days; operators still correct their readings for about a week
-WEEKLY = 6.5  # days
 ENOUGH = 600  # readings; a gas day has about 800 and arrives the next morning
 
 
@@ -176,11 +175,6 @@ MORE_NAMES = {
 
 
 def world_mix(_: str | None) -> str:
-    """The sources are yearly and one is a large file, so a copy younger than a week is good enough."""
-    before = read("mix-world.json") or {}
-    now = datetime.now(timezone.utc)
-    if before.get("fetched") and now - datetime.fromisoformat(before["fetched"]) < timedelta(days=WEEKLY):
-        return before["until"]
     found = world.fetch()
     newest = str(found["years"][-1])
     eurostat_says = (read("mix.json") or {}) if SOURCES["eurostat"]["publish"] else {}
@@ -192,8 +186,6 @@ def world_mix(_: str | None) -> str:
     eia = {"source": "US Energy Information Administration, International Energy Statistics", "url": world.EIA_PAGE, "date": newest, "key": "eia"}
     without = "Wood and dung burned in homes are not counted."
     found |= {
-        "fetched": now.isoformat(timespec="seconds"),
-        "until": newest,
         "provenance": {
             "balance": eia | {"kind": "reported", "note": f"Primary energy consumption, converted from British thermal units. {without}"},
             "share": eia | {"kind": "calculated", "note": f"Share of the country's primary energy consumption. {without}"},
@@ -258,6 +250,7 @@ JOBS: dict[str, tuple[list[str], Callable[[str | None], str], list[str]]] = {
 
 
 HOURLY = {"prices", "power"}
+WEEKLY = {"world-mix"}  # yearly figures, and one of the files is large
 
 
 def due(status: dict, now: datetime) -> list[str]:
@@ -270,7 +263,7 @@ def due(status: dict, now: datetime) -> list[str]:
         hours = (now - datetime.fromisoformat(last)).total_seconds() / 3600 if last else 1e9
         # Yesterday's gas arrives in the morning, so keep looking until it is there.
         waiting = name in ("gas", "tanks", "scenes") and (status.get("gas", {}).get("until") or "") < yesterday
-        if hours >= (0.5 if name in HOURLY else 2 if waiting else 11):
+        if last is None or hours >= (0.5 if name in HOURLY else 156 if name in WEEKLY and status[name].get("ok") else 2 if waiting else 11):
             out.append(name)
     return out
 
